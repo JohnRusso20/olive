@@ -19,7 +19,7 @@ const COL_C = hexToRgb("#e7766a");
  * Physics: the fill level, slosh tilt and wave energy are damped springs.
  * Swiping days sloshes it, logging food splashes it, dragging tilts it.
  */
-export function LiquidOrb({ eaten, goal, size = 236 }: { eaten: number; goal: number; size?: number }) {
+export function LiquidOrb({ eaten, goal, size = 236, decorative = false }: { eaten: number; goal: number; size?: number; decorative?: boolean }) {
   const mode = useUI((s) => s.orbMode);
   const toggle = useUI((s) => s.toggleOrbMode);
   const fill = goal > 0 ? eaten / goal : 0;
@@ -89,17 +89,17 @@ export function LiquidOrb({ eaten, goal, size = 236 }: { eaten: number; goal: nu
         onPointerDown={(e) => { drag.current = { x: e.clientX, t: performance.now() }; }}
         onPointerUp={() => { drag.current = null; }}
         onPointerLeave={() => { drag.current = null; sim.current.pointer = [0, 0]; }}
-        onClick={() => { haptic("soft"); toggle(); sim.current.energy += 0.5; sim.current.tiltVel += 1.2; }}
+        onClick={() => { haptic("soft"); if (!decorative) toggle(); sim.current.energy += 0.5; sim.current.tiltVel += 1.2; }}
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-        <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        {!decorative && <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-display text-[60px] leading-none tracking-[-0.02em] text-ink drop-shadow-[0_1px_0_rgb(255_255_255/0.6)]">
             <AnimatedNumber value={big} />
           </span>
-          <motion.span key={label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`mt-1.5 text-[12.5px] font-medium tracking-wide ${over && mode === "left" ? "text-coral" : "text-ink-2"}`}>
+          <motion.span key={label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`mt-1.5 text-[12.5px] font-medium tracking-wide ${over && mode === "left" ? "text-[#6e2d27]" : "text-ink-2"}`}>
             {label}
           </motion.span>
-        </span>
+        </span>}
       </motion.button>
     </div>
   );

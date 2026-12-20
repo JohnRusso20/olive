@@ -69,7 +69,7 @@ export function FoodSheet({ id, depth, spec }: { id: string; depth: number; spec
       <div className="scroll-y flex-1 px-5 pb-32">
         <div className="relative">
           <motion.div layoutId={`food-hero-${candidate.key}`} className="relative aspect-[1/0.86] overflow-hidden rounded-[30px] shadow-[0_24px_50px_-24px_rgb(80_40_30/0.45)]">
-            <FoodImage name={name} category={candidate.category} className="absolute inset-0" />
+            <FoodImage name={name} category={candidate.category} className="h-full w-full" />
             <AnimatePresence>
               {showPhoto && photoUrl && (
                 <motion.img key="photo" src={photoUrl} alt="Your photo" className="absolute inset-0 h-full w-full object-cover" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} />

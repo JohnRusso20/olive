@@ -57,7 +57,7 @@ export function Onboarding() {
         <div className="w-10" />
       </div>
 
-      <div className="mt-4 flex justify-center"><motion.div animate={{ scale: step === 0 ? 1 : 0.62, y: step === 0 ? 20 : -20 }} transition={{ type: "spring", stiffness: 160, damping: 20 }}><LiquidOrb eaten={fill * 100} goal={100} size={230} /></motion.div></div>
+      <div className="mt-4 flex justify-center"><motion.div animate={{ scale: step === 0 ? 1 : 0.62, y: step === 0 ? 20 : -20 }} transition={{ type: "spring", stiffness: 160, damping: 20 }}><LiquidOrb eaten={fill * 100} goal={100} size={230} decorative /></motion.div></div>
 
       <div className="relative min-h-0 flex-1">
         <AnimatePresence mode="popLayout" initial={false} custom={dir}>

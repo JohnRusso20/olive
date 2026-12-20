@@ -30,6 +30,7 @@ export function useShaderCanvas(
     if (!canvas) return;
     const gl = getGL(canvas);
     if (!gl) { canvas.dataset.nogl = "1"; return; }
+    if (gl.isContextLost()) { canvas.dataset.nogl = "1"; return; }
     let p: Program;
     try { p = createProgram(gl, frag); } catch (e) { console.warn(e); canvas.dataset.nogl = "1"; return; }
     canvas.dataset.ready = "1";
@@ -76,8 +77,8 @@ export function useShaderCanvas(
       cancelAnimationFrame(raf);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      p.dispose();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Don't force-lose the context: StrictMode remounts reuse the same canvas/context.
+      if (!gl.isContextLost()) p.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [frag]);

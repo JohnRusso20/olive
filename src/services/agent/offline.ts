@@ -12,6 +12,14 @@ import { matchScore, normalize } from "@/lib/search";
 import { MEALS, type ActionReceipt, type MealKey } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
 
+/** "2 eggs", "1.5 × oat latte", "salmon" — good-enough English for receipts. */
+function countPhrase(q: number, name: string) {
+  if (q === 1) return name;
+  if (!Number.isInteger(q) || /[()]|\b(with|and|of)\b/.test(name)) return `${round(q, 2)} × ${name}`;
+  const plural = /(s|x|ch|sh)$/.test(name) ? (name.endsWith("s") ? name : `${name}es`) : /[^aeiou]y$/.test(name) ? `${name.slice(0, -1)}ies` : `${name}s`;
+  return `${q} ${plural}`;
+}
+
 const label = (m: MealKey) => MEALS.find((x) => x.key === m)!.label.toLowerCase();
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
@@ -86,7 +94,7 @@ export function offlineAgent(date: string, text: string): { text: string; receip
     const kcal = added.reduce((a, e) => a + entryTotal(e).calories, 0);
     const after = sumEntries(useOlive.getState().days[date] ?? []);
     const left = s.goals.calories - after.calories;
-    const names = added.map((e) => (e.quantity !== 1 ? `${round(e.quantity, 2)} ${e.name.toLowerCase()}` : e.name.toLowerCase()));
+    const names = added.map((e) => countPhrase(e.quantity, e.name.toLowerCase()));
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
     return {
       text: `${pick(["Got it", "Lovely", "Added", "Logged"])} — ${list} to ${label(m)}, ${fmtKcal(kcal)} kcal. ${left >= 0 ? `${fmtKcal(left)} left for the day.` : `That puts you ${fmtKcal(-left)} over — no stress.`}`,
