@@ -6,6 +6,7 @@
 import type { ActionReceipt, ChatMessage } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
 import { apiFetch } from "../api";
+import { useFeatures } from "../features";
 import { buildContext } from "./context";
 import { executeTool } from "./executor";
 import { offlineAgent } from "./offline";
@@ -40,7 +41,8 @@ function historyToMessages(history: ChatMessage[]): Msg[] {
 
 async function streamTurn(messages: Msg[], context: string, cb: AgentCallbacks, signal?: AbortSignal) {
   const r = await apiFetch("/api/agent", { method: "POST", body: JSON.stringify({ messages, context }), signal });
-  if (r.status === 503) throw new OfflineError();
+  // 503: no key configured; 404: deployed without API routes (static demo)
+  if (r.status === 503 || r.status === 404) throw new OfflineError();
   if (!r.ok || !r.body) throw new Error(`agent ${r.status}`);
   const reader = r.body.getReader();
   const dec = new TextDecoder();
@@ -79,6 +81,8 @@ export async function runAgent(
   messages.push({ role: "user", content: userContent });
 
   try {
+    const f = useFeatures.getState();
+    if (f.loaded && !f.agent) throw new OfflineError(); // skip a round trip we know will fail
     let wrote = false;
     for (let step = 0; step < 8; step++) {
       cb.onStatus?.("thinking");

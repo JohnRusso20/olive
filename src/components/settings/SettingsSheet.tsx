@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { haptic } from "@/lib/haptics";
+import { safeStorage } from "@/lib/safeStorage";
 import { MEALS } from "@/lib/types";
 import { CODE_KEY } from "@/services/api";
 import { useFeatures } from "@/services/features";
@@ -42,7 +43,7 @@ export function SettingsSheet({ id, depth }: { id: string; depth: number }) {
   const toast = useUI((u) => u.toast);
   const closeAll = useUI((u) => u.closeAll);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [code, setCode] = useState(() => (typeof localStorage !== "undefined" ? localStorage.getItem(CODE_KEY) ?? "" : ""));
+  const [code, setCode] = useState(() => (typeof window !== "undefined" ? safeStorage().getItem(CODE_KEY) ?? "" : ""));
   const [confirmReset, setConfirmReset] = useState(false);
 
   const exportData = () => {
@@ -120,7 +121,7 @@ export function SettingsSheet({ id, depth }: { id: string; depth: number }) {
           {f.requiresCode && (
             <label className="mt-2 flex items-center justify-between py-1.5">
               <span className="text-[14.5px]">Access code</span>
-              <input value={code} onChange={(e) => { setCode(e.target.value); localStorage.setItem(CODE_KEY, e.target.value); }} type="password" className="field w-[160px] px-3 py-2 text-[15px]" />
+              <input value={code} onChange={(e) => { setCode(e.target.value); safeStorage().setItem(CODE_KEY, e.target.value); }} type="password" className="field w-[160px] px-3 py-2 text-[15px]" />
             </label>
           )}
         </Group>

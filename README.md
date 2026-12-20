@@ -55,6 +55,7 @@ Camera and barcode scanning need HTTPS, which Vercel provides.
 | --- | --- |
 | `npm run dev` | Dev server |
 | `npm run build` | Production build (type-checks) |
+| `npm run build:static` | Server-less copy in `out/` (on-device features only) that any static host can serve from any path |
 | `npm run lint` | ESLint, including the React Compiler rules |
 | `node scripts/walkthrough/offline.mjs` | Clicks through every flow on a phone viewport and saves screenshots (needs Playwright and a running dev server) |
 | `node scripts/walkthrough/ai-mocked.mjs` | Same, with the agent, vision and image APIs mocked |

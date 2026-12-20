@@ -14,7 +14,7 @@ let timers: number[] = [];
 
 export async function registerSW() {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return null;
-  try { return await navigator.serviceWorker.register("/sw.js"); } catch { return null; }
+  try { return await navigator.serviceWorker.register("./sw.js"); } catch { return null; }
 }
 
 export async function requestNotifications(): Promise<boolean> {

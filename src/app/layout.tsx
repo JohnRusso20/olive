@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   applicationName: "Olive",
   appleWebApp: { capable: true, title: "Olive", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/icon-192.png" },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

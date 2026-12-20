@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { safeStorage } from "@/lib/safeStorage";
 import { foodKey, uid } from "@/lib/id";
 import { inferCategory } from "@/lib/search";
 import type {
@@ -181,7 +182,7 @@ export const useOlive = create<OliveState>()(
     {
       name: "olive-v1",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(safeStorage),
       partialize: (s) => pickData(s),
     },
   ),
