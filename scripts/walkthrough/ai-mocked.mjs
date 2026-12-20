@@ -92,7 +92,15 @@ async function studioShot(hue) {
   await page.keyboard.press('Enter');
   await step(page, '02-agent-thinking', 300);
   await step(page, '03-agent-done', 2200);
-  console.log('agent calls', agentBodies.length, 'context chars', agentBodies[0]?.context?.length);
+  {
+    // The day snapshot rides in the newest user message, and every step of the loop shares the same prefix.
+    const [a, b] = agentBodies;
+    const firstUser = a.messages[a.messages.length - 1];
+    const snap = firstUser.content.find(c => c.type === 'text' && c.text.includes('<day_snapshot'));
+    const samePrefix = b && JSON.stringify(b.messages.slice(0, a.messages.length)) === JSON.stringify(a.messages);
+    console.log('agent calls', agentBodies.length, '| snapshot in user msg', !!snap, '| no context field', !('context' in a), '| stable prefix', samePrefix);
+    if (!snap || 'context' in a || !samePrefix) errors.push('agent request shape regression');
+  }
   await page.getByLabel('Close').first().click().catch(() => page.keyboard.press('Escape'));
   await page.waitForTimeout(800);
   await page.getByTestId('meal-breakfast').evaluate(e => e.scrollIntoView({ block: 'center' }));
@@ -107,9 +115,20 @@ async function studioShot(hue) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(700);
 
-  // Photo → vision
+  // Photo → vision (after a barcode round trip, which used to leave the preview black)
   await page.getByTestId('dock-camera').click();
   await page.waitForTimeout(1500);
+  const videoLive = () => page.evaluate(() => { const v = document.querySelector('video'); return !!(v && v.srcObject && v.srcObject.active && !v.paused && v.videoWidth); });
+  console.log('video live (photo)', await videoLive());
+  await page.getByText('Barcode', { exact: true }).click();
+  await page.waitForTimeout(1500);
+  console.log('video live (barcode)', await videoLive());
+  await page.getByText('Photo', { exact: true }).click();
+  await page.waitForTimeout(900);
+  const liveAgain = await videoLive();
+  console.log('video live (back to photo)', liveAgain);
+  if (!liveAgain) errors.push('camera preview black after barcode → photo');
+  await step(page, '06b-camera-after-barcode', 200);
   await page.getByTestId('shutter').click();
   await step(page, '07-analyzing', 600);
   await step(page, '08-vision-results', 2400);

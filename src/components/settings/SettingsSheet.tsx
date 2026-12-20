@@ -65,7 +65,7 @@ export function SettingsSheet({ id, depth }: { id: string; depth: number }) {
 
   const enableReminders = async (on: boolean) => {
     if (on && !(await requestNotifications())) {
-      toast("Notifications are blocked — use “Add to calendar” instead");
+      toast("Notifications are blocked. Try “Add to calendar” instead");
       s.setReminders({ enabled: false });
       return;
     }
@@ -116,7 +116,8 @@ export function SettingsSheet({ id, depth }: { id: string; depth: number }) {
         <Group title="Olive’s intelligence" note={!f.agent || !f.images ? "Set ANTHROPIC_API_KEY (agent + photo recognition) and GEMINI_API_KEY or OPENAI_API_KEY (studio food images) on the server. Everything else works on-device." : undefined}>
           <Status on={f.agent} label="Conversational agent" detail={f.agent ? "Claude" : "On-device"} />
           <Status on={f.vision} label="Photo recognition" detail={f.vision ? "Claude vision" : "Describe instead"} />
-          <Status on={f.images} label="Studio food images" detail={f.images ? (f.imageProvider === "gemini" ? "Nano Banana 2 Lite" : "GPT Image") : "Illustrations"} />
+          <Status on={f.images && !f.imageError} label="Studio food images" detail={!f.images ? "Placeholders" : f.imageError ? "Not working" : f.imageProvider === "gemini" ? "Gemini" : "GPT Image"} />
+          {f.imageError && <p className="pb-2 text-[12px] leading-snug break-words text-ink-3" data-testid="image-error">{f.imageError}</p>}
           <Status on label="Nutrition database" detail="Pantry · USDA · Open Food Facts" />
           {f.requiresCode && (
             <label className="mt-2 flex items-center justify-between py-1.5">

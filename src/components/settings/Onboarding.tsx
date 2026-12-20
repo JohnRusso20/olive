@@ -72,7 +72,7 @@ export function Onboarding() {
             {step === 0 && (
               <div className="pt-14 text-center">
                 <h1 className="font-display text-[54px] leading-[0.95]">Meet <span className="italic">Olive</span></h1>
-                <p className="mx-auto mt-4 max-w-[290px] text-[15.5px] leading-relaxed text-ink-2">A calm, beautiful way to keep track of what you eat — talk, snap, or tap. No spreadsheets, no judgement.</p>
+                <p className="mx-auto mt-4 max-w-[290px] text-[15.5px] leading-relaxed text-ink-2">Tell her what you had or snap a photo. She keeps the numbers, so you can get on with your day.</p>
               </div>
             )}
             {step === 1 && (
@@ -113,7 +113,7 @@ export function Onboarding() {
             {step === 3 && (
               <div className="pt-2">
                 <h2 className="font-display text-[38px] leading-[1.02]">How do you like<br /><span className="italic">to balance?</span></h2>
-                <p className="mt-2 text-[14px] text-ink-2">Protein, carbs, fat and fiber goals — fine-tune later in settings.</p>
+                <p className="mt-2 text-[14px] text-ink-2">Protein, carbs, fat and fiber. You can fine-tune these later.</p>
                 <div className="mt-6"><PresetPicker calories={calories} current={preset} onPick={(g, p) => { haptic("tick"); setPreset(p); setGoals(g); }} /></div>
                 <div className="card num mt-4 grid grid-cols-4 gap-2 px-4 py-3 text-center">
                   {([["Protein", goals.protein], ["Carbs", goals.carbs], ["Fat", goals.fat], ["Fiber", goals.fiber]] as const).map(([l, v]) => (

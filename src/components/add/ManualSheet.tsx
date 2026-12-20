@@ -56,7 +56,7 @@ export function ManualSheet({ id, depth, spec }: { id: string; depth: number; sp
         </div>
         {implied > 0 && Math.abs(implied - n.calories) > Math.max(40, n.calories * 0.2) && (
           <button onClick={() => setN({ ...n, calories: Math.round(implied) })} className="mt-3 w-full text-center text-[12.5px] text-ink-3">
-            Macros add up to about {calText(implied)} — <span className="font-medium text-ink-2 underline">use that</span>
+            Macros add up to about {calText(implied)}. <span className="font-medium text-ink-2 underline">Use that</span>
           </button>
         )}
       </div>

@@ -35,12 +35,31 @@ export async function startScanner(video: HTMLVideoElement, onCode: (code: strin
       return () => { stopped = true; };
     } catch { /* fall through to zxing */ }
   }
-  const { BrowserMultiFormatReader, DecodeHintType, BarcodeFormat } = await import("@zxing/library");
+  // ZXing fallback (iOS Safari). We decode frames ourselves instead of using
+  // BrowserMultiFormatReader: its reset() clears video.srcObject, which left the
+  // shared camera <video> black when switching back to photo mode.
+  const { MultiFormatReader, DecodeHintType, BarcodeFormat, BinaryBitmap, HybridBinarizer, HTMLCanvasElementLuminanceSource } = await import("@zxing/library");
   const hints = new Map();
   hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E]);
-  const reader = new BrowserMultiFormatReader(hints, 150);
-  reader.decodeFromVideoElementContinuously(video, (result) => {
-    if (result && !stopped) { stopped = true; onCode(result.getText()); reader.reset(); }
-  });
+  hints.set(DecodeHintType.TRY_HARDER, true);
+  const reader = new MultiFormatReader();
+  reader.setHints(hints);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const tick = () => {
+    if (stopped || !ctx) return;
+    if (video.readyState >= 2 && video.videoWidth) {
+      const s = Math.min(1, 1000 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * s);
+      canvas.height = Math.round(video.videoHeight * s);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      try {
+        const result = reader.decodeWithState(new BinaryBitmap(new HybridBinarizer(new HTMLCanvasElementLuminanceSource(canvas))));
+        if (result && !stopped) { stopped = true; onCode(result.getText()); return; }
+      } catch { /* no code in this frame */ }
+    }
+    setTimeout(tick, 150);
+  };
+  tick();
   return () => { stopped = true; reader.reset(); };
 }

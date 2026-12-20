@@ -19,7 +19,7 @@ Olive is a mobile-first web app (installable PWA). On desktop it renders inside 
   - Past meals: pull in yesterday's breakfast, or any combination you've eaten before, then tweak it (add a latte).
   - Saved meals, quick add, and manual entry.
 - **Food detail.** Hero image, a fling-able portion ruler with haptic ticks, and full nutrition (sugar, saturated fat, sodium and more), all editable.
-- **Studio food images.** Generated once per food in a consistent style (soft daylight, ceramic on linen) and cached on the device. While an image generates, a shader "develops" it. Procedural plate art covers the time before it arrives, and the case with no key.
+- **Studio food images.** Generated once per food in a consistent style (soft daylight, ceramic on linen) and cached on the device. While an image generates, a shader "develops" it. A soft monogram tile covers the time before it arrives, and the case with no key.
 - **Reminders.** Gentle in-app nudges, notifications while the app is open, and an `.ics` export so your calendar can remind you daily.
 - **Your data stays on your device.** localStorage holds the journal and IndexedDB holds images. Export and import are in Settings.
 
@@ -39,7 +39,7 @@ npm run dev
 
 Open http://localhost:3000. Add `?demo=1` to seed three weeks of sample history.
 
-With no keys, everything still works. Olive answers with an on-device parser, photos fall back to "describe it", and foods show procedural plates. See `.env.example` for what each key unlocks.
+With no keys, everything still works. Olive answers with an on-device parser, photos fall back to "describe it", and foods show monogram tiles. See `.env.example` for what each key unlocks.
 
 ## Deploying to Vercel
 

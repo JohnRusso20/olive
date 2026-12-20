@@ -21,12 +21,20 @@
 | Settings: goals, reminders, AI status, access code, export/import/reset | ✅ |
 | Production build, lint, typecheck | ✅ |
 
+## Fixes after the first deploy
+
+- Agent: it asked about "another bagel" after adding the first, and said "lost my train of thought" while still logging a muffin. The day context was rebuilt into the system prompt on every tool-loop step, so the model saw its own additions as already logged, and the changed prefix could fail the API's thinking-history check. The snapshot is now built once and sent in the user message. The persona is shorter and stricter about length, and effort is `low`.
+- Vision used a forced `tool_choice`, which current Claude models reject. It now uses structured output.
+- Images: the default is now Gemini 3.1 Flash Image at 1K, with a fallback chain of model IDs, a rewritten prompt, and the failure reason shown in Settings. The blob "plate art" placeholder is replaced by a monogram tile.
+- Camera: on iOS the ZXing barcode reader's `reset()` cleared the video's `srcObject`, so going back to Photo showed black. Frames are now decoded from a canvas, and the camera hook re-binds the stream after mode switches.
+- Copy: the onboarding intro was rewritten and em dashes were removed from all UI text and agent replies.
+
 ## How it was verified
 
 The Playwright walkthroughs in `scripts/walkthrough/` drive the app on an iPhone 15 Pro viewport with a fake camera:
 
 - `offline.mjs` runs the onboarding-to-logging paths with no AI keys: pulling in the usual breakfast, search, quick add, the scrubber, the on-device agent, day swiping, the calendar, nutrition, settings, the camera describe flow, and barcode.
-- `ai-mocked.mjs` intercepts `/api/agent`, `/api/vision` and `/api/image`. It checks the multi-step tool loop (log_foods → tool_result → follow-up), photo results, and image generation through to the develop/reveal shader and cache.
+- `ai-mocked.mjs` intercepts `/api/agent`, `/api/vision` and `/api/image`. It checks the multi-step tool loop (log_foods → tool_result → follow-up), that the day snapshot rides in the user message with an identical prefix on every loop step, photo results, a Photo → Barcode → Photo switch with the preview still live, and image generation through to the develop/reveal shader and cache.
 
 Both run with no page errors.
 

@@ -83,7 +83,7 @@ export function AgentSheet({ id, depth, spec }: { id: string; depth: number; spe
     const acc = { text: "", actions: [] as ActionReceipt[] };
     try {
       if (p && !agentOn) {
-        acc.text = "I can’t see photos in on-device mode yet — tell me what’s in it and I’ll log it, or use the camera button once an AI key is set up.";
+        acc.text = "I can’t see photos in on-device mode yet. Tell me what’s in it and I’ll log it.";
       } else {
         await runAgent(
           { date, history, text: msg, photo: p ? { data: p.data, mime: "image/jpeg" } : undefined },
@@ -96,7 +96,8 @@ export function AgentSheet({ id, depth, spec }: { id: string; depth: number; spe
       }
     } catch (e) {
       console.error(e);
-      acc.text ||= "Sorry — I lost my train of thought for a second. Mind trying that again?";
+      // If something already changed, the receipts say what happened; don't claim nothing did.
+      acc.text ||= acc.actions.length ? "Done. It's all on the receipt below." : "That didn't go through. Mind sending it again?";
     }
     addChat(date, { id: sid, role: "assistant", text: acc.text.trim(), actions: acc.actions, createdAt: Date.now() });
     setStreaming(null);

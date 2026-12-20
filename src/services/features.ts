@@ -8,6 +8,8 @@ export interface Features {
   images: boolean;
   imageProvider: string | null;
   requiresCode: boolean;
+  /** Last image-generation failure this session, for Settings. */
+  imageError?: string;
 }
 
 interface FeatureState extends Features { loaded: boolean; load(): Promise<void> }

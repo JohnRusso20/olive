@@ -73,7 +73,7 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
     const added = addMealItems(m.items, date, meal);
     if (rect) fx.emit("fly", { from: rect, foodName: added[0]?.name ?? "", category: added[0]?.category });
     ui.close(id);
-    ui.toast(`Pulled in · ${calText(sumEntries(added).calories)} — tap items to tweak`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
+    ui.toast(`Pulled in · ${calText(sumEntries(added).calories)}. Tap an item to tweak it`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
   };
 
   const searching = q.trim().length > 0;
@@ -158,7 +158,7 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
                     <div className="mt-5"><div className="eyebrow mb-2">From your days</div>
                       <div className="flex flex-col gap-2">{pastMeals.map((m) => <MealCardRow key={m.key} m={m} onPick={pullMeal} />)}</div>
                     </div>
-                  ) : !Object.values(savedMeals).length && <Empty text="Meals you’ve logged on other days show up here — pull one in, then tweak it." />}
+                  ) : !Object.values(savedMeals).length && <Empty text="Meals from other days show up here. Pull one in, then tweak it." />}
                 </>
               )}
               <button onClick={() => ui.open({ type: "manual", meal, date })} className="mt-6 w-full py-2 text-[13px] font-medium text-ink-2">Create a custom food</button>

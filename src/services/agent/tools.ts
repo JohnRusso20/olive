@@ -3,7 +3,7 @@
  * and the client (which executes them against the local-first store).
  */
 const nutrientProps = {
-  calories: { type: "number", description: "kcal per ONE serving" },
+  calories: { type: "number", description: "calories per ONE serving" },
   protein: { type: "number", description: "grams per serving" },
   carbs: { type: "number", description: "grams per serving" },
   fat: { type: "number", description: "grams per serving" },
@@ -114,32 +114,31 @@ export const AGENT_TOOLS = [
 
 export type AgentToolName = (typeof AGENT_TOOLS)[number]["name"];
 
-export const VISION_TOOL = {
-  name: "report_foods",
-  description: "Report every distinct food or drink visible in the photo with estimated portion and nutrition.",
-  input_schema: {
-    type: "object",
-    properties: {
-      title: { type: "string", description: "Short friendly name for the whole plate, e.g. 'Salmon poke bowl'" },
+/** JSON schema for photo recognition (structured output: every object closes its properties). */
+export const VISION_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    title: { type: "string", description: "Short friendly name for the whole plate, e.g. 'Salmon poke bowl'" },
+    items: {
+      type: "array",
       items: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            name: { type: "string", description: "Simple, specific food name in Title case, e.g. 'Grilled salmon'" },
-            serving_label: { type: "string", description: "Estimated visible portion, e.g. '5 oz', '1 cup'" },
-            grams: { type: "number" },
-            category: {
-              type: "string",
-              enum: ["fruit", "vegetable", "grain", "bakery", "protein", "seafood", "dairy", "egg", "legume", "nuts", "drink", "coffee", "sweet", "snack", "dish", "salad", "soup", "sauce"],
-            },
-            confidence: { type: "number", description: "0..1" },
-            ...nutrientProps,
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          name: { type: "string", description: "Simple, specific food name in Title case, e.g. 'Grilled salmon'" },
+          serving_label: { type: "string", description: "Estimated visible portion, e.g. '5 oz', '1 cup'" },
+          grams: { type: "number" },
+          category: {
+            type: "string",
+            enum: ["fruit", "vegetable", "grain", "bakery", "protein", "seafood", "dairy", "egg", "legume", "nuts", "drink", "coffee", "sweet", "snack", "dish", "salad", "soup", "sauce"],
           },
-          required: ["name", "serving_label", "calories", "protein", "carbs", "fat", "fiber"],
+          confidence: { type: "number", description: "0 to 1" },
+          ...nutrientProps,
         },
+        required: ["name", "serving_label", "calories", "protein", "carbs", "fat", "fiber"],
       },
     },
-    required: ["title", "items"],
   },
+  required: ["title", "items"],
 } as const;

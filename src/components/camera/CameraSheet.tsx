@@ -38,13 +38,16 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
   const [bc, setBc] = useState<{ state: "scan" | "found" | "looking" | "missing"; code?: string }>({ state: "scan" });
   const [manualCode, setManualCode] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const { videoRef, state: camState, capture } = useCamera(phase === "live" && depth === 0);
+  const { videoRef, state: camState, capture, ensure } = useCamera(phase === "live" && depth === 0);
   const vision = useFeatures((s) => s.vision);
   const ui = useUI();
   const date = useUI((s) => s.date);
   const logFood = useOlive((s) => s.logFood);
   const removeEntry = useOlive((s) => s.removeEntry);
   const cta = useRef<HTMLButtonElement>(null);
+
+  // Switching modes must never leave the preview black.
+  useEffect(() => { if (camState === "live") { const t = setTimeout(ensure, 60); return () => clearTimeout(t); } }, [mode, camState]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- barcode ---------- */
   const handleCode = async (code: string) => {
@@ -232,7 +235,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
 
             {phase === "describe" ? (
               <div className="px-5 pb-6">
-                <p className="mb-3 text-[13px] text-ink-3">{vision ? "I couldn’t read this photo — describe it and I’ll match it." : "Photo recognition needs an AI key. Describe it and I’ll match it from the pantry — your photo stays attached."}</p>
+                <p className="mb-3 text-[13px] text-ink-3">{vision ? "I couldn’t read this photo. Describe it and I’ll match it." : "Photo recognition needs an AI key. Describe it and I’ll match it. Your photo stays attached."}</p>
                 <form onSubmit={(e) => { e.preventDefault(); runDescribe(); }} className="field flex items-center gap-2 p-1.5 pl-4">
                   <input autoFocus value={describe} onChange={(e) => setDescribe(e.target.value)} placeholder="Salmon, rice and asparagus" className="min-w-0 flex-1 bg-transparent py-2 text-[16px] outline-none" data-testid="describe-input" />
                   <button className="btn-ink rounded-full px-4 py-2 text-[13.5px] font-medium">Match</button>
@@ -241,7 +244,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
             ) : (
               <>
                 <ul className="scroll-y min-h-0 flex-1 px-5">
-                  {items.length === 0 && <li className="py-6 text-center text-[13.5px] text-ink-3">Nothing matched — try retaking or describing it.</li>}
+                  {items.length === 0 && <li className="py-6 text-center text-[13.5px] text-ink-3">Nothing matched. Try another photo or describe it.</li>}
                   {items.map((it, i) => (
                     <motion.li key={it.c.key} initial={{ opacity: 0, x: -12 }} animate={{ opacity: it.on ? 1 : 0.45, x: 0 }} transition={{ delay: i * 0.07, type: "spring", stiffness: 380, damping: 30 }} className="flex items-center gap-3 py-2">
                       <button onClick={() => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))} className="relative shrink-0" aria-label={it.on ? "Exclude" : "Include"}>

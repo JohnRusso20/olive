@@ -37,9 +37,14 @@ async function pump() {
 async function generate(job: { key: string; name: string; category?: string; serving?: string }) {
   try {
     const r = await apiFetch("/api/image", { method: "POST", body: JSON.stringify({ name: job.name, category: job.category }) });
-    if (!r.ok) throw new Error(String(r.status));
+    if (!r.ok) {
+      const detail = (await r.json().catch(() => null))?.detail;
+      useFeatures.setState({ imageError: typeof detail === "string" ? detail : `Image service returned ${r.status}` });
+      throw new Error(String(r.status));
+    }
     const { data, mime } = await r.json();
-    const blob = await compress(b64ToBlob(data, mime), 640);
+    const blob = await compress(b64ToBlob(data, mime), 768);
+    useFeatures.setState({ imageError: undefined });
     await idb.set(job.key, blob, images());
     emit(job.key, { status: "fresh", url: URL.createObjectURL(blob) });
   } catch {

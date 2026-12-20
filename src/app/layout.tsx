@@ -6,7 +6,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  title: "Olive — mindful food journal",
+  title: "Olive · food journal",
   description: "A beautiful, effortless calorie & macro tracker with a friendly AI companion.",
   applicationName: "Olive",
   appleWebApp: { capable: true, title: "Olive", statusBarStyle: "default" },

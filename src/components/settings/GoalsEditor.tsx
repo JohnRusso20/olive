@@ -50,7 +50,7 @@ export function MacroGoals({ goals, onChange }: { goals: Goals; onChange(g: Part
         ))}
       </div>
       <p className="num mt-2 text-[12px] text-ink-3">
-        Protein, carbs & fat add up to {calText(implied)}{Math.abs(diff) > 60 ? ` — ${fmtKcal(Math.abs(diff))} ${diff > 0 ? "above" : "below"} your goal` : " ✓"}
+        Protein, carbs & fat add up to {calText(implied)}{Math.abs(diff) > 60 ? `, ${fmtKcal(Math.abs(diff))} ${diff > 0 ? "above" : "below"} your goal` : " ✓"}
       </p>
     </div>
   );

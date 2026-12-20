@@ -28,7 +28,7 @@ function historyToMessages(history: ChatMessage[]): Msg[] {
   const out: Msg[] = [];
   for (const m of history.slice(-16)) {
     let text = m.text;
-    if (m.actions?.length) text += `\n[Changes made: ${m.actions.map((a) => `${a.label}${a.detail ? ` (${a.detail})` : ""}${a.undone ? " — later undone" : ""}`).join("; ")}]`;
+    if (m.actions?.length) text += `\n[Changes made: ${m.actions.map((a) => `${a.label}${a.detail ? ` (${a.detail})` : ""}${a.undone ? " (later undone)" : ""}`).join("; ")}]`;
     if (m.photoId) text = `[shared a photo] ${text}`;
     if (!text.trim()) continue;
     const last = out[out.length - 1];
@@ -39,8 +39,8 @@ function historyToMessages(history: ChatMessage[]): Msg[] {
   return out;
 }
 
-async function streamTurn(messages: Msg[], context: string, cb: AgentCallbacks, signal?: AbortSignal) {
-  const r = await apiFetch("/api/agent", { method: "POST", body: JSON.stringify({ messages, context }), signal });
+async function streamTurn(messages: Msg[], cb: AgentCallbacks, signal?: AbortSignal) {
+  const r = await apiFetch("/api/agent", { method: "POST", body: JSON.stringify({ messages }), signal });
   // 503: no key configured; 404: deployed without API routes (static demo)
   if (r.status === 503 || r.status === 404) throw new OfflineError();
   if (!r.ok || !r.body) throw new Error(`agent ${r.status}`);
@@ -75,7 +75,10 @@ export async function runAgent(
   signal?: AbortSignal,
 ): Promise<{ offline: boolean }> {
   const messages = historyToMessages(opts.history);
-  const userContent: Block[] = [];
+  // Snapshot the day once, as of this message. It goes in the user turn (not the
+  // system prompt) so it stays fixed while the tool loop below changes the day.
+  const snapshot = buildContext(useOlive.getState(), opts.date);
+  const userContent: Block[] = [{ type: "text", text: `<day_snapshot note="as of this message, before any changes you make now">\n${snapshot}\n</day_snapshot>` }];
   if (opts.photo) userContent.push({ type: "image", source: { type: "base64", media_type: opts.photo.mime, data: opts.photo.data } });
   userContent.push({ type: "text", text: opts.text || "Here's a photo of what I'm eating." });
   messages.push({ role: "user", content: userContent });
@@ -86,14 +89,14 @@ export async function runAgent(
     let wrote = false;
     for (let step = 0; step < 8; step++) {
       cb.onStatus?.("thinking");
-      const ctx = buildContext(useOlive.getState(), opts.date);
       if (wrote) cb.onText("\n\n");
-      const turn = await streamTurn(messages, ctx, {
+      const turn = await streamTurn(messages, {
         ...cb,
         onText: (d) => { wrote = true; cb.onText(d); },
       }, signal);
       messages.push({ role: "assistant", content: turn.content });
       const uses = turn.content.filter((b): b is Extract<Block, { type: "tool_use" }> => b.type === "tool_use");
+      if (turn.stop_reason === "refusal" && !wrote) cb.onText("I can't help with that one, but I'm happy to log food or talk through your day.");
       if (turn.stop_reason !== "tool_use" || !uses.length) break;
       cb.onStatus?.("working");
       const results: Block[] = [];

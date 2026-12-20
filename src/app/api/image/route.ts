@@ -15,6 +15,8 @@ export async function POST(req: Request) {
     return Response.json(img);
   } catch (e) {
     console.error("image error", e);
-    return Response.json({ error: "generation failed" }, { status: 502 });
+    // Short, key-free reason so Settings can say why images aren't showing.
+    const detail = e instanceof Error ? e.message.replace(/AIza[\w-]+|sk-[\w-]+/g, "[key]").slice(0, 200) : "unknown";
+    return Response.json({ error: "generation failed", detail }, { status: 502 });
   }
 }

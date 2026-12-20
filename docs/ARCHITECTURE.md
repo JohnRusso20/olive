@@ -46,9 +46,9 @@ The store is persisted to `localStorage` (`olive-v1`). Blobs (generated images, 
 `services/foodImages.ts` keys images by normalized food name and category, then:
 
 1. returns the cached blob from IndexedDB, or
-2. queues `/api/image` (at most 2 at a time). The server builds one consistent studio prompt (`server/imageGen.ts`, with a category-specific vessel) and calls Gemini 3.1 Flash-Lite Image, falling back to OpenAI `gpt-image-1.5`.
+2. queues `/api/image` (at most 2 at a time). The server builds one consistent studio prompt (`server/imageGen.ts`, with a category-specific vessel) and calls Gemini 3.1 Flash Image (Nano Banana 2) at 1K. If that model ID is unknown or retired it walks down a chain (`gemini-3.1-flash-lite-image`, then `gemini-2.5-flash-image`) and remembers the one that worked. OpenAI `gpt-image-1.5` is the last resort. Failures come back with a short reason that Settings shows under "Studio food images".
 
-`FoodImage` layers the procedural `PlateArt` SVG, the develop shader while generating, and the final photo.
+`FoodImage` layers a quiet placeholder (`PlateArt`: a tinted wash with the food's initial in the display serif), the develop shader while generating, and the final photo.
 
 ## Search and nutrition
 
@@ -62,16 +62,16 @@ The store is persisted to `localStorage` (`olive-v1`). Blobs (generated images, 
 
 The client runs the loop, and the server is a thin streaming proxy:
 
-1. `services/agent/client.ts` sends the conversation plus a compact context (`agent/context.ts`: the time, goals, the day's entries and totals, and your most frequent foods) to `/api/agent`.
-2. The route streams Claude's response as NDJSON: `{type:"text",delta}` events, then a `{type:"final",content,stop_reason}`. The persona and tool definitions use prompt caching.
+1. `services/agent/client.ts` builds a day snapshot once per message (`agent/context.ts`: the time, goals, the day's entries and totals, and your most frequent foods) and puts it at the top of the new user message as `<day_snapshot>`. The system prompt is only the persona and never changes, so every step of one tool loop shares the same prefix. Rebuilding the snapshot in `system` on each step made the model treat its own additions as already logged, and the API can reject a request whose earlier thinking no longer matches its prefix.
+2. The route streams Claude's response as NDJSON: `{type:"text",delta}` events, then a `{type:"final",content,stop_reason}`. The persona and tool definitions use prompt caching. Requests run at `effort: "low"` (short replies, tight tool use) with server-side refusal fallbacks enabled (`fallbacks: "default"`).
 3. On `tool_use`, the client runs the tools locally against the store (`agent/executor.ts`), returns `tool_result`s, and loops (up to 8 steps).
-4. Each change produces an `ActionReceipt`. The chat shows it as a card with Undo (`undoReceipt`).
+4. Each change produces an `ActionReceipt`. The chat shows it as a card with Undo (`undoReceipt`). If a later step fails after something was already changed, the reply points to the receipt instead of claiming nothing happened.
 
 Tools are defined in `services/agent/tools.ts`: `search_foods`, `search_history`, `get_day`, `log_foods`, `update_entry`, `remove_entries`, `copy_meal`, `set_goals`. Running them on the client keeps the server stateless and the data on the device.
 
 If `/api/agent` returns 503 (no key) or the device is offline, `agent/offline.ts` handles greetings, summaries, suggestions, removals, "same as yesterday" copies, and parsed logging.
 
-Photo analysis (`/api/vision`) forces a single `report_foods` tool call, so the output is always structured items with per-serving nutrients.
+Photo analysis (`/api/vision`) uses structured output (`output_config.format` with `VISION_SCHEMA`), so the result is always structured items with per-serving nutrients. Current Claude models reject a forced `tool_choice`, so don't go back to that.
 
 ## Server guard
 

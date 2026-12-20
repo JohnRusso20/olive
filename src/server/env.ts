@@ -5,7 +5,9 @@ export const env = {
   agentModel: process.env.OLIVE_AGENT_MODEL || "claude-sonnet-5-5",
   visionModel: process.env.OLIVE_VISION_MODEL || "claude-sonnet-5-5",
   geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
-  geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-lite-image",
+  // Nano Banana 2: noticeably better food photos than the Lite model for a few cents more, cached per food.
+  geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image",
+  geminiImageSize: process.env.OLIVE_GEMINI_IMAGE_SIZE || "1K",
   openaiKey: process.env.OPENAI_API_KEY,
   openaiImageModel: process.env.OLIVE_OPENAI_IMAGE_MODEL || "gpt-image-1.5",
   usdaKey: process.env.USDA_API_KEY || "DEMO_KEY",

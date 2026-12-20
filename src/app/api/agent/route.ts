@@ -9,6 +9,12 @@ import { AGENT_TOOLS } from "@/services/agent/tools";
  * Stateless agent step. The client owns the conversation and executes tools
  * locally (data is local-first), so each call is one model turn, streamed as NDJSON:
  *   {"type":"text","delta":"..."} ... {"type":"final","content":[...],"stop_reason":"..."}
+ *
+ * The system prompt is frozen (persona only). Per-turn state, such as the day's
+ * entries, rides inside the newest user message, so every step of one tool loop
+ * shares an identical prefix. Rebuilding state in `system` between steps both
+ * confused the model (it saw its own additions as pre-existing) and can be
+ * rejected by the API's thinking-history check.
  */
 export async function POST(req: Request) {
   const blocked = guard(req, "agent", 40);
@@ -16,8 +22,7 @@ export async function POST(req: Request) {
   if (!env.anthropicKey) return Response.json({ error: "agent_unavailable" }, { status: 503 });
 
   const body = await req.json().catch(() => null);
-  const messages = body?.messages as Anthropic.MessageParam[] | undefined;
-  const context = typeof body?.context === "string" ? body.context.slice(0, 20_000) : "";
+  const messages = body?.messages as Anthropic.Beta.BetaMessageParam[] | undefined;
   if (!Array.isArray(messages) || !messages.length) return Response.json({ error: "messages required" }, { status: 400 });
 
   const encoder = new TextEncoder();
@@ -25,14 +30,16 @@ export async function POST(req: Request) {
     async start(controller) {
       const send = (o: unknown) => controller.enqueue(encoder.encode(JSON.stringify(o) + "\n"));
       try {
-        const s = anthropic().messages.stream({
+        const s = anthropic().beta.messages.stream({
           model: env.agentModel,
-          max_tokens: 1500,
-          system: [
-            { type: "text", text: OLIVE_PERSONA, cache_control: { type: "ephemeral" } },
-            { type: "text", text: context },
-          ],
-          tools: AGENT_TOOLS as unknown as Anthropic.Tool[],
+          max_tokens: 8000,
+          // Chat and simple logging: low effort keeps replies short and tool use tight.
+          output_config: { effort: "low" },
+          // If a safety classifier declines, the API retries on a fallback model in the same call.
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+          system: [{ type: "text", text: OLIVE_PERSONA, cache_control: { type: "ephemeral" } }],
+          tools: AGENT_TOOLS as unknown as Anthropic.Beta.BetaTool[],
           messages,
         });
         s.on("text", (delta) => send({ type: "text", delta }));

@@ -28,10 +28,10 @@ function summary(date: string) {
   const t = sumEntries(s.days[date] ?? []);
   const left = s.goals.calories - t.calories;
   const pLeft = s.goals.protein - t.protein;
-  if (!t.calories) return `Nothing logged yet — you have the full ${calText(s.goals.calories)} to work with. Tell me what you've had and I'll add it.`;
+  if (!t.calories) return `Nothing logged yet. You have the full ${calText(s.goals.calories)} to work with. Tell me what you've had and I'll add it.`;
   const kcal = left >= 0 ? `${calText(left)} left` : `${calText(-left)} over, which is completely okay`;
   const prot = pLeft > 5 ? ` and ${Math.round(pLeft)} g protein to go` : ", and you've hit your protein 💪";
-  return `You're at ${calText(t.calories)} — ${kcal}${left >= 0 ? prot : ""}.`;
+  return `You're at ${calText(t.calories)}, ${kcal}${left >= 0 ? prot : ""}.`;
 }
 
 function suggest(date: string) {
@@ -64,9 +64,9 @@ export function offlineAgent(date: string, text: string): { text: string; receip
       const best = entries.map((e) => ({ e, sc: matchScore(rest, e.name) })).sort((a, b) => b.sc - a.sc)[0];
       target = best && best.sc > 0.45 ? best.e : (undefined as never);
     }
-    if (!target) return { text: "I couldn't find that on today's list — you can also swipe an item left to remove it.", receipts: [] };
+    if (!target) return { text: "I couldn't find that on today's list. You can also swipe an item left to remove it.", receipts: [] };
     s.removeEntry(date, target.id);
-    return { text: `Done — removed ${target.name.toLowerCase()}.`, receipts: [{ kind: "removed", label: `Removed ${target.name}`, removed: [target], date }] };
+    return { text: `Removed ${target.name.toLowerCase()}.`, receipts: [{ kind: "removed", label: `Removed ${target.name}`, removed: [target], date }] };
   }
 
   const meal = detectMeal(text);
@@ -79,7 +79,7 @@ export function offlineAgent(date: string, text: string): { text: string; receip
         fx.emit("splash", { strength: 1 });
         const kcal = added.reduce((a, e) => a + entryTotal(e).calories, 0);
         return {
-          text: `Copied your ${label(m)} from ${i === 1 ? "yesterday" : `${i} days ago`} — ${calText(kcal)}. Tap any item to tweak it.`,
+          text: `Copied your ${label(m)} from ${i === 1 ? "yesterday" : `${i} days ago`}, ${calText(kcal)}. Tap any item to tweak it.`,
           receipts: [{ kind: "copied", label: `${MEALS.find((x) => x.key === m)!.label} · +${calText(kcal)}`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
         };
       }
@@ -97,7 +97,7 @@ export function offlineAgent(date: string, text: string): { text: string; receip
     const names = added.map((e) => countPhrase(e.quantity, e.name.toLowerCase()));
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
     return {
-      text: `${pick(["Got it", "Lovely", "Added", "Logged"])} — ${list} to ${label(m)}, ${calText(kcal)}. ${left >= 0 ? `${fmtKcal(left)} left for the day.` : `That puts you ${fmtKcal(-left)} over — no stress.`}`,
+      text: `${pick(["Got it", "Lovely", "Added", "Logged"])}: ${list} to ${label(m)}, ${calText(kcal)}. ${left >= 0 ? `${fmtKcal(left)} left for the day.` : `That puts you ${fmtKcal(-left)} over, no stress.`}`,
       receipts: [{ kind: "added", label: `${MEALS.find((x) => x.key === m)!.label} · +${calText(kcal)}`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
     };
   }
