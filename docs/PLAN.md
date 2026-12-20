@@ -16,7 +16,7 @@ you can talk to about that day.
 5. **Local-first.** Data lives on device (localStorage + IndexedDB). AI features
    are progressive: everything works offline, keys unlock smarter features.
 
-## Feature checklist (see PROGRESS.md for status)
+## Feature checklist (see [PROGRESS.md](PROGRESS.md) for status)
 - Onboarding: name, calorie baseline (manual or quick estimate), macro presets
 - Day pager: swipe between days, week strip, tap date for calendar
 - Calories-left liquid orb (WebGL), tap to flip left/eaten, drag to slosh
