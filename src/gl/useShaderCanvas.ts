@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createProgram, getGL, type Program } from "./core";
 
 export interface FrameCtx {
@@ -22,7 +22,7 @@ export function useShaderCanvas(
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef(frame);
-  frameRef.current = frame;
+  useLayoutEffect(() => { frameRef.current = frame; });
   const wakeRef = useRef<() => void>(() => {});
 
   useEffect(() => {

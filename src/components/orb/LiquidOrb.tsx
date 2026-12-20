@@ -24,7 +24,7 @@ export function LiquidOrb({ eaten, goal, size = 236 }: { eaten: number; goal: nu
   const toggle = useUI((s) => s.toggleOrbMode);
   const fill = goal > 0 ? eaten / goal : 0;
   const sim = useRef({ fill: 0, vel: 0, tilt: 0, tiltVel: 0, energy: 0.6, pointer: [0, 0], target: fill });
-  sim.current.target = fill;
+  useEffect(() => { sim.current.target = fill; }, [fill]);
   const reduced = useRef(false);
   useEffect(() => { reduced.current = prefersReducedMotion(); }, []);
 

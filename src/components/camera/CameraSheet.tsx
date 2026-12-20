@@ -38,7 +38,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
   const [bc, setBc] = useState<{ state: "scan" | "found" | "looking" | "missing"; code?: string }>({ state: "scan" });
   const [manualCode, setManualCode] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const cam = useCamera(phase === "live" && depth === 0);
+  const { videoRef, state: camState, capture } = useCamera(phase === "live" && depth === 0);
   const vision = useFeatures((s) => s.vision);
   const ui = useUI();
   const date = useUI((s) => s.date);
@@ -61,12 +61,12 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
   };
 
   useEffect(() => {
-    if (mode !== "barcode" || cam.state !== "live" || bc.state !== "scan" || depth !== 0 || !cam.videoRef.current) return;
+    if (mode !== "barcode" || camState !== "live" || bc.state !== "scan" || depth !== 0 || !videoRef.current) return;
     let stop: (() => void) | undefined;
-    startScanner(cam.videoRef.current, handleCode).then((s) => (stop = s));
+    startScanner(videoRef.current, handleCode).then((s) => (stop = s));
     return () => stop?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, cam.state, bc.state, depth]);
+  }, [mode, camState, bc.state, depth]);
 
   /* ---------- photo ---------- */
   const process = async (blob: Blob) => {
@@ -91,7 +91,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
   const shoot = async () => {
     haptic("soft");
     setFlash((f) => f + 1);
-    const blob = await cam.capture();
+    const blob = await capture();
     if (blob) process(blob);
   };
 
@@ -121,12 +121,12 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
     <Sheet id={id} depth={depth} detent="full" tone="dark" className="!rounded-none">
       <div className="absolute inset-0 -top-6 overflow-hidden bg-black">
         {/* viewfinder / captured photo */}
-        <video ref={cam.videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" style={{ opacity: phase === "live" && cam.state === "live" ? 1 : 0 }} />
-        {cam.state !== "live" && phase === "live" && (
+        <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover" style={{ opacity: phase === "live" && camState === "live" ? 1 : 0 }} />
+        {camState !== "live" && phase === "live" && (
           <div className="absolute inset-0 grid place-items-center px-10 text-center" style={{ background: "radial-gradient(80% 60% at 50% 40%, #3a2a26, #120c0b)" }}>
             <div>
-              <div className="font-display text-[30px] text-white/90">{cam.state === "starting" ? "Warming up the camera…" : "Camera unavailable"}</div>
-              <p className="mt-2 text-[13.5px] text-white/55">{cam.state === "denied" ? "Allow camera access in your browser settings, or choose a photo." : cam.state === "unsupported" ? "Choose a photo from your library instead." : ""}</p>
+              <div className="font-display text-[30px] text-white/90">{camState === "starting" ? "Warming up the camera…" : "Camera unavailable"}</div>
+              <p className="mt-2 text-[13.5px] text-white/55">{camState === "denied" ? "Allow camera access in your browser settings, or choose a photo." : camState === "unsupported" ? "Choose a photo from your library instead." : ""}</p>
             </div>
           </div>
         )}
@@ -183,7 +183,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
           {mode === "photo" ? (
             <div className="flex items-center justify-between">
               <Pressable aria-label="Choose from library" onClick={() => fileRef.current?.click()} className="glass-dark grid h-12 w-12 place-items-center rounded-full"><ImageIcon size={21} /></Pressable>
-              <motion.button aria-label="Take photo" whileTap={{ scale: 0.86 }} transition={{ type: "spring", stiffness: 600, damping: 18 }} onClick={shoot} disabled={cam.state !== "live"} className="grid h-[78px] w-[78px] place-items-center rounded-full border-[4px] border-white/90 disabled:opacity-40" data-testid="shutter">
+              <motion.button aria-label="Take photo" whileTap={{ scale: 0.86 }} transition={{ type: "spring", stiffness: 600, damping: 18 }} onClick={shoot} disabled={camState !== "live"} className="grid h-[78px] w-[78px] place-items-center rounded-full border-[4px] border-white/90 disabled:opacity-40" data-testid="shutter">
                 <span className="h-[62px] w-[62px] rounded-full bg-white shadow-[inset_0_-4px_8px_rgb(0_0_0/0.12)]" />
               </motion.button>
               <div className="w-12" />

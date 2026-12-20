@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Nutrients, NutrientKey } from "@/lib/types";
 import { round } from "@/lib/nutrients";
 
@@ -17,17 +17,19 @@ const ROWS: { key: NutrientKey; label: string; unit: string; indent?: boolean; c
 ];
 
 function Cell({ value, onChange, editable }: { value?: number; onChange(v: number | undefined): void; editable: boolean }) {
-  const [text, setText] = useState(value === undefined ? "" : String(round(value, 1)));
-  useEffect(() => { setText(value === undefined ? "" : String(round(value, 1))); }, [value]);
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = value === undefined ? "" : String(round(value, 1));
   if (!editable) return <span className="num">{value === undefined ? "—" : round(value, 1)}</span>;
   return (
     <input
       inputMode="decimal"
-      value={text}
+      value={draft ?? shown}
+      onFocus={() => setDraft(shown)}
+      onBlur={() => setDraft(null)}
       placeholder="—"
       onChange={(e) => {
         const t = e.target.value.replace(/[^0-9.]/g, "");
-        setText(t);
+        setDraft(t);
         onChange(t === "" ? undefined : parseFloat(t));
       }}
       className="num field w-[76px] px-2.5 py-1.5 text-right text-[15px]"

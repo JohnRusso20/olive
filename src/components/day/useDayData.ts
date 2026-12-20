@@ -19,14 +19,16 @@ export function useDayData(date: string) {
 }
 
 /** The most recent previous day that has this meal logged (for "same as Tuesday"). */
+export function findPreviousMeal(days: Record<string, Entry[]>, date: string, meal: MealKey) {
+  for (let i = 1; i <= 30; i++) {
+    const d = shiftKey(date, -i);
+    const list = (days[d] ?? []).filter((e) => e.meal === meal);
+    if (list.length) return { date: d, entries: list };
+  }
+  return null;
+}
+
 export function usePreviousMeal(date: string, meal: MealKey): { date: string; entries: Entry[] } | null {
   const days = useOlive((s) => s.days);
-  return useMemo(() => {
-    for (let i = 1; i <= 30; i++) {
-      const d = shiftKey(date, -i);
-      const list = (days[d] ?? []).filter((e) => e.meal === meal);
-      if (list.length) return { date: d, entries: list };
-    }
-    return null;
-  }, [days, date, meal]);
+  return useMemo(() => findPreviousMeal(days, date, meal), [days, date, meal]);
 }

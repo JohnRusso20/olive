@@ -6,13 +6,12 @@ export type CamState = "starting" | "live" | "denied" | "unsupported";
 /** Rear camera stream bound to a <video>. Stops tracks on unmount or when paused. */
 export function useCamera(active: boolean) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<CamState>("starting");
+  const [state, setState] = useState<CamState>(() => (typeof navigator !== "undefined" && !navigator.mediaDevices?.getUserMedia ? "unsupported" : "starting"));
   useEffect(() => {
     if (!active) return;
     let stream: MediaStream | null = null;
     let cancelled = false;
-    if (!navigator.mediaDevices?.getUserMedia) { setState("unsupported"); return; }
-    setState("starting");
+    if (!navigator.mediaDevices?.getUserMedia) return;
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false })
       .then(async (s) => {
@@ -23,7 +22,7 @@ export function useCamera(active: boolean) {
         setState("live");
       })
       .catch((e) => setState(e?.name === "NotAllowedError" ? "denied" : "unsupported"));
-    return () => { cancelled = true; stream?.getTracks().forEach((t) => t.stop()); };
+    return () => { cancelled = true; stream?.getTracks().forEach((t) => t.stop()); setState("starting"); };
   }, [active]);
 
   const capture = async (): Promise<Blob | null> => {

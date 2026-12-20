@@ -41,7 +41,7 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
   const [tab, setTab] = useState<Tab>(spec.tab ?? "recent");
   const [q, setQ] = useState("");
   const dq = useDeferredValue(q);
-  const [remote, setRemote] = useState<{ q: string; items: FoodCandidate[]; loading: boolean }>({ q: "", items: [], loading: false });
+  const [remote, setRemote] = useState<{ q: string; items: FoodCandidate[] }>({ q: "", items: [] });
   const inputRef = useRef<HTMLInputElement>(null);
   const mealLabel = MEALS.find((m) => m.key === meal)!.label;
 
@@ -53,12 +53,11 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
 
   useEffect(() => {
     const query = dq.trim();
-    if (query.length < 3) { setRemote({ q: "", items: [], loading: false }); return; }
+    if (query.length < 3) return;
     const ctrl = new AbortController();
-    setRemote((r) => ({ ...r, loading: true }));
     const t = setTimeout(async () => {
       const items = await searchRemote(query, ctrl.signal);
-      if (!ctrl.signal.aborted) setRemote({ q: query, items, loading: false });
+      if (!ctrl.signal.aborted) setRemote({ q: query, items });
     }, 350);
     return () => { ctrl.abort(); clearTimeout(t); };
   }, [dq]);
@@ -78,8 +77,11 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
   };
 
   const searching = q.trim().length > 0;
-  const remoteFiltered = remote.items.filter((r) => !local.library.some((l) => l.name.toLowerCase() === r.name.toLowerCase()));
-  const nothing = searching && !local.library.length && !local.database.length && !remoteFiltered.length && !remote.loading;
+  const remoteQuery = dq.trim().length >= 3 ? dq.trim() : "";
+  const remoteLoading = !!remoteQuery && remote.q !== remoteQuery;
+  const remoteItems = remoteQuery && remote.q === remoteQuery ? remote.items : [];
+  const remoteFiltered = remoteItems.filter((r) => !local.library.some((l) => l.name.toLowerCase() === r.name.toLowerCase()));
+  const nothing = searching && !local.library.length && !local.database.length && !remoteFiltered.length && !remoteLoading;
 
   return (
     <Sheet
@@ -119,10 +121,10 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
               {local.database.length > 0 && (
                 <Section title="Olive pantry">{local.database.map((c, i) => <FoodRow key={c.key} c={c} index={i} onOpen={() => openFood(c)} onQuickAdd={(r) => quick(c, r)} />)}</Section>
               )}
-              {(remote.loading || remoteFiltered.length > 0) && (
-                <Section title="More from USDA & Open Food Facts" right={remote.loading ? <span className="breathe text-[11px] text-ink-3">Searching…</span> : null}>
+              {(remoteLoading || remoteFiltered.length > 0) && (
+                <Section title="More from USDA & Open Food Facts" right={remoteLoading ? <span className="breathe text-[11px] text-ink-3">Searching…</span> : null}>
                   {remoteFiltered.map((c, i) => <FoodRow key={c.key} c={c} index={i} onOpen={() => openFood(c)} onQuickAdd={(r) => quick(c, r)} />)}
-                  {remote.loading && !remoteFiltered.length && [0, 1, 2].map((i) => <li key={i} className="my-2 h-12 rounded-2xl bg-[rgb(43_35_32/0.04)] breathe" />)}
+                  {remoteLoading && !remoteFiltered.length && [0, 1, 2].map((i) => <li key={i} className="my-2 h-12 rounded-2xl bg-[rgb(43_35_32/0.04)] breathe" />)}
                 </Section>
               )}
               <div className="mt-6 flex flex-col gap-2">
