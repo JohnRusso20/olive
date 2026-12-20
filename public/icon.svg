@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="#fff8f3"/><stop offset="1" stop-color="#f3e3da"/></radialGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7cbb5"/><stop offset="1" stop-color="#e58e92"/></linearGradient>
+    <clipPath id="c"><circle cx="256" cy="262" r="150"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="262" r="150" fill="#fff" fill-opacity=".55"/>
+  <g clip-path="url(#c)"><path d="M90 280 C 170 250, 230 310, 300 280 S 400 260, 430 280 L 430 430 L 90 430Z" fill="url(#liq)"/></g>
+  <circle cx="256" cy="262" r="150" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".9"/>
+  <ellipse cx="200" cy="180" rx="46" ry="26" fill="#fff" fill-opacity=".8" transform="rotate(-30 200 180)"/>
+</svg>

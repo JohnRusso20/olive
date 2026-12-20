@@ -144,6 +144,10 @@ export interface ActionReceipt {
   detail?: string;
   entryIds?: string[];
   date?: string;
+  /** For undoing removals / edits */
+  removed?: Entry[];
+  before?: Entry;
+  undone?: boolean;
 }
 
 export interface ChatMessage {
