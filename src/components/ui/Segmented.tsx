@@ -8,7 +8,7 @@ interface Opt<T extends string> { value: T; label: React.ReactNode }
 /** Segmented control with a liquid pill that springs between options. */
 export function Segmented<T extends string>({
   options, value, onChange, id, size = "md", tone = "light", className,
-}: { options: Opt<T>[]; value: T; onChange(v: T): void; id: string; size?: "sm" | "md"; tone?: "light" | "dark"; className?: string }) {
+}: { options: Opt<NoInfer<T>>[]; value: T; onChange(v: NoInfer<T>): void; id: string; size?: "sm" | "md"; tone?: "light" | "dark"; className?: string }) {
   return (
     <div
       className={clsx(

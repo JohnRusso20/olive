@@ -5,7 +5,7 @@ import type { Entry, FoodCandidate, MealKey } from "@/lib/types";
 import { uid } from "@/lib/id";
 
 export type SheetSpec =
-  | { type: "add"; meal?: MealKey; tab?: "search" | "recent" | "meals" }
+  | { type: "add"; meal?: MealKey; tab?: "recent" | "favorites" | "meals" }
   | { type: "food"; candidate: FoodCandidate; meal: MealKey; date: string; entry?: Entry; photoId?: string }
   | { type: "manual"; meal: MealKey; date: string; name?: string }
   | { type: "camera"; mode: "photo" | "barcode"; meal?: MealKey }
