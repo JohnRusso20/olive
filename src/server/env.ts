@@ -23,6 +23,7 @@ export const features = () => ({
   images: !!(env.geminiKey || env.openaiKey),
   imageProvider: env.geminiKey && env.openaiKey ? "gemini+openai" : env.geminiKey ? "gemini" : env.openaiKey ? "openai" : null,
   requiresCode: !!env.accessCode,
+  build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
 });
 
 /** Server-side refusal fallbacks exist for the larger models only; Haiku rejects the parameter. */

@@ -8,6 +8,8 @@ export interface Features {
   images: boolean;
   imageProvider: string | null;
   requiresCode: boolean;
+  /** Short commit id of the deployed build (Vercel), so you can tell which version is live. */
+  build?: string;
   /** Last image-generation failure this session, for Settings. */
   imageError?: string;
 }

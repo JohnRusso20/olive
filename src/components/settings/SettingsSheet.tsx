@@ -143,6 +143,7 @@ export function SettingsSheet({ id, depth }: { id: string; depth: number }) {
           </div>
         </Group>
         <p className="mt-8 text-center font-display text-[18px] italic text-ink-3">made with care · Olive</p>
+        <p className="mt-1 text-center text-[11.5px] text-ink-4" data-testid="build">Version {f.build ?? "local"}</p>
       </div>
     </Sheet>
   );
