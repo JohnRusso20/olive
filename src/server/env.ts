@@ -2,11 +2,12 @@ import "server-only";
 
 export const env = {
   anthropicKey: process.env.ANTHROPIC_API_KEY,
-  agentModel: process.env.OLIVE_AGENT_MODEL || "claude-sonnet-5-5",
+  // Logging meals is simple tool use: Haiku is fast and a fraction of the cost.
+  agentModel: process.env.OLIVE_AGENT_MODEL || "claude-haiku-5-5",
   visionModel: process.env.OLIVE_VISION_MODEL || "claude-sonnet-5-5",
   geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
-  // Nano Banana 2: noticeably better food photos than the Lite model for a few cents more, cached per food.
-  geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image",
+  // Nano Banana 2 Lite: the cheapest Gemini image model (1K only), generated once per food and cached.
+  geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-lite-image",
   geminiImageSize: process.env.OLIVE_GEMINI_IMAGE_SIZE || "1K",
   openaiKey: process.env.OPENAI_API_KEY,
   openaiImageModel: process.env.OLIVE_OPENAI_IMAGE_MODEL || "gpt-image-1.5",
@@ -21,3 +22,7 @@ export const features = () => ({
   imageProvider: env.geminiKey ? "gemini" : env.openaiKey ? "openai" : null,
   requiresCode: !!env.accessCode,
 });
+
+/** Server-side refusal fallbacks exist for the larger models only; Haiku rejects the parameter. */
+export const fallbackParams = (model: string) =>
+  /sonnet-5-5|opus-5|fable-5|mythos-5/.test(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {};

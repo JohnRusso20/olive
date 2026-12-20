@@ -32,8 +32,8 @@ export function foodImagePrompt(name: string, category?: string, serving?: strin
   ].join(" ");
 }
 
-/** Newest first. Unknown or retired IDs are skipped automatically. */
-const GEMINI_MODELS = ["gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"];
+/** Cheapest first. Unknown or retired IDs are skipped automatically. */
+const GEMINI_MODELS = ["gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"];
 let workingGemini: string | null = null;
 
 export async function generateFoodImage(name: string, category?: string, serving?: string): Promise<{ data: string; mime: string }> {

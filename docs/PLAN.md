@@ -29,7 +29,7 @@ you can talk to about that day.
 - Barcode: native BarcodeDetector or ZXing fallback → Open Food Facts
 - Agent per day: tools for searching nutrition DB, history, logging/editing,
   copying meals, goals. Streams responses. Offline fallback parser.
-- Generated studio food images (Gemini 3.1 Flash Image, OpenAI fallback),
+- Generated studio food images (Gemini 3.1 Flash Lite Image, OpenAI fallback),
   cached per food; monogram placeholder until it arrives
 - Calendar month view with per-day rings, streak & averages
 - Reminders: in-app nudges, notifications while open, .ics daily reminders

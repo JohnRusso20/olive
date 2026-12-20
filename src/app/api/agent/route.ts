@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { anthropic } from "@/server/anthropic";
-import { env } from "@/server/env";
+import { env, fallbackParams } from "@/server/env";
 import { guard } from "@/server/guard";
 import { OLIVE_PERSONA } from "@/server/persona";
 import { AGENT_TOOLS } from "@/services/agent/tools";
@@ -35,9 +35,8 @@ export async function POST(req: Request) {
           max_tokens: 8000,
           // Chat and simple logging: low effort keeps replies short and tool use tight.
           output_config: { effort: "low" },
-          // If a safety classifier declines, the API retries on a fallback model in the same call.
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
+          // On models that support it, a safety decline is retried on a fallback model in the same call.
+          ...fallbackParams(env.agentModel),
           system: [{ type: "text", text: OLIVE_PERSONA, cache_control: { type: "ephemeral" } }],
           tools: AGENT_TOOLS as unknown as Anthropic.Beta.BetaTool[],
           messages,

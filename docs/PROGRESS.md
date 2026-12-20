@@ -23,9 +23,9 @@
 
 ## Fixes after the first deploy
 
-- Agent: it asked about "another bagel" after adding the first, and said "lost my train of thought" while still logging a muffin. The day context was rebuilt into the system prompt on every tool-loop step, so the model saw its own additions as already logged, and the changed prefix could fail the API's thinking-history check. The snapshot is now built once and sent in the user message. The persona is shorter and stricter about length, and effort is `low`.
+- Agent: it asked about "another bagel" after adding the first, and said "lost my train of thought" while still logging a muffin. The day context was rebuilt into the system prompt on every tool-loop step, so the model saw its own additions as already logged, and the changed prefix could fail the API's thinking-history check. The snapshot is now built once and sent in the user message. The persona is shorter and stricter about length, effort is `low`, and the agent now runs on Claude Haiku.
 - Vision used a forced `tool_choice`, which current Claude models reject. It now uses structured output.
-- Images: the default is now Gemini 3.1 Flash Image at 1K, with a fallback chain of model IDs, a rewritten prompt, and the failure reason shown in Settings. The blob "plate art" placeholder is replaced by a monogram tile.
+- Images: Gemini 3.1 Flash Lite Image at 1K (about $0.03 each), with a fallback model ID, a rewritten prompt, and the failure reason shown in Settings. The blob "plate art" placeholder is replaced by a monogram tile.
 - Camera: on iOS the ZXing barcode reader's `reset()` cleared the video's `srcObject`, so going back to Photo showed black. Frames are now decoded from a canvas, and the camera hook re-binds the stream after mode switches.
 - Copy: the onboarding intro was rewritten and em dashes were removed from all UI text and agent replies.
 

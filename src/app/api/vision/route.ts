@@ -1,5 +1,5 @@
 import { anthropic } from "@/server/anthropic";
-import { env } from "@/server/env";
+import { env, fallbackParams } from "@/server/env";
 import { guard } from "@/server/guard";
 import { VISION_SCHEMA } from "@/services/agent/tools";
 
@@ -26,8 +26,7 @@ export async function POST(req: Request) {
       model: env.visionModel,
       max_tokens: 8000,
       output_config: { effort: "medium", format: { type: "json_schema", schema: VISION_SCHEMA as unknown as Record<string, unknown> } },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...fallbackParams(env.visionModel),
       system: SYSTEM,
       messages: [
         {
