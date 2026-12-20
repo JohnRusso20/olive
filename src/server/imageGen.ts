@@ -34,27 +34,43 @@ export function foodImagePrompt(name: string, category?: string, serving?: strin
 
 /** Cheapest first. Unknown or retired IDs are skipped automatically. */
 const GEMINI_MODELS = ["gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"];
-let workingGemini: string | null = null;
+/** Backup provider, cheapest working model first. Older IDs are kept in case the newer ones aren't on the account. */
+const OPENAI_MODELS = ["gpt-image-2.6-flare", "gpt-image-1.5", "gpt-image-1-mini"];
+const working: Record<string, string | null> = { gemini: null, openai: null };
 
-export async function generateFoodImage(name: string, category?: string, serving?: string): Promise<{ data: string; mime: string }> {
-  const prompt = foodImagePrompt(name, category, serving);
-  let lastErr: unknown = new Error("No image provider configured");
-  if (env.geminiKey) {
-    const chain = workingGemini ? [workingGemini] : [...new Set([env.geminiImageModel, ...GEMINI_MODELS])];
-    for (const model of chain) {
-      try {
-        const img = await gemini(model, prompt);
-        workingGemini = model;
-        return img;
-      } catch (e) {
-        lastErr = e;
-        if (!(e instanceof ModelUnavailable)) break; // a real failure: don't burn through the chain
-        if (workingGemini === model) workingGemini = null;
-      }
+type Img = { data: string; mime: string };
+
+/** Try one provider's models in order; remember the one that works so later calls go straight to it. */
+async function tryProvider(provider: "gemini" | "openai", preferred: string, list: string[], run: (model: string) => Promise<Img>) {
+  const chain = working[provider] ? [working[provider]!] : [...new Set([preferred, ...list])];
+  let lastErr: unknown;
+  for (const model of chain) {
+    try {
+      const img = await run(model);
+      working[provider] = model;
+      return img;
+    } catch (e) {
+      lastErr = e;
+      if (working[provider] === model) working[provider] = null;
+      if (!(e instanceof ModelUnavailable)) break; // a real failure (bad key, quota, timeout): move to the next provider
     }
   }
-  if (env.openaiKey) return openai(prompt);
   throw lastErr;
+}
+
+/** Gemini first (cheapest); if it fails for any reason, OpenAI. */
+export async function generateFoodImage(name: string, category?: string, serving?: string): Promise<Img> {
+  const prompt = foodImagePrompt(name, category, serving);
+  const errors: string[] = [];
+  if (env.geminiKey) {
+    try { return await tryProvider("gemini", env.geminiImageModel, GEMINI_MODELS, (m) => gemini(m, prompt)); }
+    catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
+  }
+  if (env.openaiKey) {
+    try { return await tryProvider("openai", env.openaiImageModel, OPENAI_MODELS, (m) => openai(m, prompt)); }
+    catch (e) { errors.push(e instanceof Error ? e.message : String(e)); }
+  }
+  throw new Error(errors.length ? errors.join(" | ") : "No image provider configured");
 }
 
 class ModelUnavailable extends Error {}
@@ -86,14 +102,19 @@ async function gemini(model: string, prompt: string) {
   return { data: img.inlineData.data, mime: img.inlineData.mimeType || "image/png" };
 }
 
-async function openai(prompt: string) {
+async function openai(model: string, prompt: string) {
   const res = await fetch("https://api.openai.com/v1/images/generations", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${env.openaiKey}` },
-    body: JSON.stringify({ model: env.openaiImageModel, prompt, size: "1024x1024", quality: "low", n: 1, output_format: "webp" }),
+    body: JSON.stringify({ model, prompt, size: "1024x1024", quality: "low", n: 1, output_format: "webp" }),
     signal: AbortSignal.timeout(60_000),
   });
-  if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    const text = (await res.text()).slice(0, 300);
+    // Unknown, retired or not-enabled model: try the next one in the chain.
+    if (res.status === 404 || (res.status === 400 && /model/i.test(text)) || (res.status === 403 && /model|verif/i.test(text))) throw new ModelUnavailable(`OpenAI ${model} ${res.status}: ${text}`);
+    throw new Error(`OpenAI ${model} ${res.status}: ${text}`);
+  }
   const json = await res.json();
   const b64 = json?.data?.[0]?.b64_json;
   if (!b64) throw new Error("OpenAI returned no image");

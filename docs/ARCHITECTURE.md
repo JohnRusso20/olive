@@ -46,7 +46,7 @@ The store is persisted to `localStorage` (`olive-v1`). Blobs (generated images, 
 `services/foodImages.ts` keys images by normalized food name and category, then:
 
 1. returns the cached blob from IndexedDB, or
-2. queues `/api/image` (at most 2 at a time). The server builds one consistent studio prompt (`server/imageGen.ts`, with a category-specific vessel) and calls Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite, about $0.03 an image at 1K). If that model ID is unknown or retired it falls back to `gemini-2.5-flash-image` and remembers the one that worked. OpenAI `gpt-image-1.5` is the last resort. Failures come back with a short reason that Settings shows under "Studio food images".
+2. queues `/api/image` (at most 2 at a time). The server builds one consistent studio prompt (`server/imageGen.ts`, with a category-specific vessel) and calls Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite, about $0.03 an image at 1K). If that model ID is unknown or retired it falls back to `gemini-2.5-flash-image` and remembers the one that worked. If Gemini fails for any reason (bad key, quota, timeout), OpenAI is tried next at low quality (`gpt-image-2.6-flare`, then older IDs if that one is not on the account). Each provider remembers which model worked. Failures come back with a short reason that Settings shows under "Studio food images".
 
 `FoodImage` layers a quiet placeholder (`PlateArt`: a tinted wash with the food's initial in the display serif), the develop shader while generating, and the final photo.
 

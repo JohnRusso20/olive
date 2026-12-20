@@ -11,7 +11,8 @@ export const env = {
   geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-lite-image",
   geminiImageSize: process.env.OLIVE_GEMINI_IMAGE_SIZE || "1K",
   openaiKey: process.env.OPENAI_API_KEY,
-  openaiImageModel: process.env.OLIVE_OPENAI_IMAGE_MODEL || "gpt-image-1.5",
+  // Backup when Gemini fails: low quality, about $0.025 an image.
+  openaiImageModel: process.env.OLIVE_OPENAI_IMAGE_MODEL || "gpt-image-2.6-flare",
   usdaKey: process.env.USDA_API_KEY || "DEMO_KEY",
   accessCode: process.env.OLIVE_ACCESS_CODE,
 };
@@ -20,7 +21,7 @@ export const features = () => ({
   agent: !!env.anthropicKey,
   vision: !!env.anthropicKey,
   images: !!(env.geminiKey || env.openaiKey),
-  imageProvider: env.geminiKey ? "gemini" : env.openaiKey ? "openai" : null,
+  imageProvider: env.geminiKey && env.openaiKey ? "gemini+openai" : env.geminiKey ? "gemini" : env.openaiKey ? "openai" : null,
   requiresCode: !!env.accessCode,
 });
 
