@@ -61,7 +61,7 @@ export function LiquidOrb({ eaten, goal, size = 236, decorative = false }: { eat
   const over = eaten > goal;
   const left = Math.max(0, goal - eaten);
   const big = mode === "left" ? (over ? eaten - goal : left) : eaten;
-  const label = mode === "left" ? (over ? "kcal over" : "kcal left") : "kcal eaten";
+  const label = mode === "left" ? (over ? "calories over" : "calories left") : "calories eaten";
 
   return (
     <div className="relative mx-auto" style={{ width: size, height: size }}>
