@@ -5,8 +5,16 @@ import { VISION_SCHEMA } from "@/services/agent/tools";
 
 const MIME = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
-const SYSTEM =
-  "You are an expert dietitian estimating nutrition from meal photos. Identify each distinct food or drink, estimate the visible portion realistically (use plate and cup size as cues), and give nutrition for that whole portion as one serving. Keep names short and specific. If the photo is a nutrition label, read it exactly. If there is no food, return an empty items list.";
+const SYSTEM = `You are a registered dietitian estimating nutrition from a meal photo.
+
+1. List each distinct food or drink you can see. Split a plate into its parts (salmon, rice, broccoli), but keep a single prepared item whole (a sandwich, a slice of pizza, a burrito).
+2. Estimate each portion from visual cues: a dinner plate is about 10 to 11 inches, a side plate 7 to 8, a mug about 12 oz, a fork about 7 inches, a palm of meat about 3 to 4 oz. Give the portion in everyday units (oz, cups, slices, pieces) and your best estimate in grams.
+3. Account for what you can't see but is almost always there: cooking oil or butter on sauteed and roasted food, dressing on a dressed salad, cream and sugar in a coffee drink that looks light and sweet, cheese and mayo in sandwiches.
+4. Use typical USDA or chain-restaurant values for that whole portion, given as one serving. Make sure calories roughly match 4 x protein + 4 x carbs + 9 x fat.
+5. Names are short and specific in Title case ("Grilled Chicken Thigh", "Oat Milk Latte"). The title names the whole meal in a few words.
+6. Confidence is 0.9 when the food and portion are clear, around 0.6 when the portion or a hidden ingredient is a guess, lower when you are unsure what it is.
+
+If the photo is a nutrition label or package, read the numbers exactly for one serving. If there is no food, return an empty items list.`;
 
 /** Photo → structured food list with estimated portions & nutrition. */
 export async function POST(req: Request) {

@@ -4,7 +4,7 @@ export const env = {
   anthropicKey: process.env.ANTHROPIC_API_KEY,
   // Logging meals is simple tool use: Haiku is fast and a fraction of the cost.
   agentModel: process.env.OLIVE_AGENT_MODEL || "claude-haiku-5-5",
-  visionModel: process.env.OLIVE_VISION_MODEL || "claude-sonnet-5-5",
+  visionModel: process.env.OLIVE_VISION_MODEL || "claude-haiku-5-5",
   geminiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
   // Nano Banana 2 Lite: the cheapest Gemini image model (1K only), generated once per food and cached.
   geminiImageModel: process.env.OLIVE_GEMINI_IMAGE_MODEL || "gemini-3.1-flash-lite-image",
