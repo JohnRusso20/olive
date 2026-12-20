@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { fx } from "@/lib/fx";
 import { haptic } from "@/lib/haptics";
-import { fmtKcal, sumEntries } from "@/lib/nutrients";
+import { sumEntries, calText } from "@/lib/nutrients";
 import { foodToCandidate } from "@/lib/search";
 import { MEALS, type FoodCandidate, type MealKey } from "@/lib/types";
 import { searchOnDevice, searchRemote } from "@/services/nutritionSearch";
@@ -73,7 +73,7 @@ export function AddSheet({ id, depth, spec }: { id: string; depth: number; spec:
     const added = addMealItems(m.items, date, meal);
     if (rect) fx.emit("fly", { from: rect, foodName: added[0]?.name ?? "", category: added[0]?.category });
     ui.close(id);
-    ui.toast(`Pulled in · ${fmtKcal(sumEntries(added).calories)} kcal — tap items to tweak`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
+    ui.toast(`Pulled in · ${calText(sumEntries(added).calories)} — tap items to tweak`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
   };
 
   const searching = q.trim().length > 0;
@@ -185,7 +185,7 @@ function MealCardRow({ m, onPick }: { m: PastMeal; onPick(m: PastMeal, rect?: DO
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14.5px] font-medium">{m.title}</span>
-        <span className="num block truncate text-[12px] text-ink-3">{m.subtitle} · {fmtKcal(kcal)} kcal</span>
+        <span className="num block truncate text-[12px] text-ink-3">{m.subtitle} · {calText(kcal)}</span>
       </span>
       <span className="shrink-0 rounded-full bg-[rgb(43_35_32/0.05)] px-3 py-1.5 text-[12px] font-medium">Add</span>
     </Pressable>

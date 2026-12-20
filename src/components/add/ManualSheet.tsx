@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { fx } from "@/lib/fx";
 import { haptic } from "@/lib/haptics";
-import { fmtKcal, macroCalories } from "@/lib/nutrients";
+import { macroCalories, calText } from "@/lib/nutrients";
 import { inferCategory } from "@/lib/search";
 import { MEALS, type MealKey, type Nutrients } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
@@ -56,13 +56,13 @@ export function ManualSheet({ id, depth, spec }: { id: string; depth: number; sp
         </div>
         {implied > 0 && Math.abs(implied - n.calories) > Math.max(40, n.calories * 0.2) && (
           <button onClick={() => setN({ ...n, calories: Math.round(implied) })} className="mt-3 w-full text-center text-[12.5px] text-ink-3">
-            Macros add up to about {fmtKcal(implied)} kcal — <span className="font-medium text-ink-2 underline">use that</span>
+            Macros add up to about {calText(implied)} — <span className="font-medium text-ink-2 underline">use that</span>
           </button>
         )}
       </div>
       <div className="absolute inset-x-0 bottom-0 px-5 pt-6" style={{ paddingBottom: "calc(var(--safe-bottom) + 18px)", background: "linear-gradient(180deg, transparent, rgb(250 244 239) 40%)" }}>
         <Pressable ref={cta} disabled={!valid} onClick={add} className="btn-ink h-[54px] w-full rounded-full text-[15.5px] font-medium disabled:opacity-40" data-testid="manual-add">
-          Add {n.calories ? `· ${fmtKcal(n.calories)} kcal` : ""}
+          Add {n.calories ? `· ${calText(n.calories)}` : ""}
         </Pressable>
       </div>
     </Sheet>

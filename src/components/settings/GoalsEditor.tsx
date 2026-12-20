@@ -1,5 +1,5 @@
 "use client";
-import { fmtKcal, goalsFromPreset, macroCalories, MACROS, PRESETS, type MacroPreset } from "@/lib/nutrients";
+import { fmtKcal, goalsFromPreset, macroCalories, MACROS, PRESETS, type MacroPreset, calText } from "@/lib/nutrients";
 import type { Goals } from "@/lib/types";
 import { AnimatedNumber } from "../ui/AnimatedNumber";
 import { Minus, Plus } from "../ui/Icons";
@@ -12,7 +12,7 @@ export function CalorieDial({ value, onChange }: { value: number; onChange(v: nu
       <Pressable aria-label="Fewer calories" onClick={() => onChange(Math.max(1000, value - 50))} className="glass grid h-12 w-12 place-items-center rounded-full"><Minus size={20} /></Pressable>
       <div className="text-center">
         <div className="font-display text-[64px] leading-none" data-testid="calorie-goal"><AnimatedNumber value={value} /></div>
-        <div className="mt-1 text-[12.5px] text-ink-3">kcal per day</div>
+        <div className="mt-1 text-[12.5px] text-ink-3">calories per day</div>
       </div>
       <Pressable aria-label="More calories" onClick={() => onChange(Math.min(5000, value + 50))} className="glass grid h-12 w-12 place-items-center rounded-full"><Plus size={20} /></Pressable>
     </div>
@@ -50,7 +50,7 @@ export function MacroGoals({ goals, onChange }: { goals: Goals; onChange(g: Part
         ))}
       </div>
       <p className="num mt-2 text-[12px] text-ink-3">
-        Protein, carbs & fat add up to {fmtKcal(implied)} kcal{Math.abs(diff) > 60 ? ` — ${fmtKcal(Math.abs(diff))} ${diff > 0 ? "above" : "below"} your goal` : " ✓"}
+        Protein, carbs & fat add up to {calText(implied)}{Math.abs(diff) > 60 ? ` — ${fmtKcal(Math.abs(diff))} ${diff > 0 ? "above" : "below"} your goal` : " ✓"}
       </p>
     </div>
   );

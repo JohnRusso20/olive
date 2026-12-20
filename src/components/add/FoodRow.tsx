@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { fmtKcal, round } from "@/lib/nutrients";
+import { round, calText } from "@/lib/nutrients";
 import type { FoodCandidate } from "@/lib/types";
 import { FoodImage } from "../food/FoodImage";
 import { Check, Plus } from "../ui/Icons";
@@ -25,7 +25,7 @@ export function FoodRow({ c, onOpen, onQuickAdd, index = 0 }: { c: FoodCandidate
           <div className="min-w-0 flex-1">
             <div className="truncate text-[15px] font-medium">{c.name}</div>
             <div className="num truncate text-[12.5px] text-ink-3">
-              {c.brand ? `${c.brand} · ` : ""}{c.serving.label} · {fmtKcal(c.nutrients.calories)} kcal · P {round(c.nutrients.protein)}
+              {c.brand ? `${c.brand} · ` : ""}{c.serving.label} · {calText(c.nutrients.calories)} · P {round(c.nutrients.protein)}
             </div>
           </div>
         </button>

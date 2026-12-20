@@ -5,7 +5,7 @@ import type { Nutrients, NutrientKey } from "@/lib/types";
 import { round } from "@/lib/nutrients";
 
 const ROWS: { key: NutrientKey; label: string; unit: string; indent?: boolean; color?: string }[] = [
-  { key: "calories", label: "Calories", unit: "kcal" },
+  { key: "calories", label: "Calories", unit: "" },
   { key: "protein", label: "Protein", unit: "g", color: "var(--c-protein)" },
   { key: "carbs", label: "Carbohydrates", unit: "g", color: "var(--c-carbs)" },
   { key: "fiber", label: "Fiber", unit: "g", indent: true, color: "var(--c-fiber)" },

@@ -7,7 +7,7 @@ import { shiftKey, mealForTime } from "@/lib/dates";
 import { fx } from "@/lib/fx";
 import { FOOD_DB } from "@/lib/foodDb";
 import { detectMeal, parseFoods } from "@/lib/nlp";
-import { entryTotal, fmtKcal, round, sumEntries } from "@/lib/nutrients";
+import { entryTotal, fmtKcal, round, sumEntries, calText } from "@/lib/nutrients";
 import { matchScore, normalize } from "@/lib/search";
 import { MEALS, type ActionReceipt, type MealKey } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
@@ -28,10 +28,10 @@ function summary(date: string) {
   const t = sumEntries(s.days[date] ?? []);
   const left = s.goals.calories - t.calories;
   const pLeft = s.goals.protein - t.protein;
-  if (!t.calories) return `Nothing logged yet — you have the full ${fmtKcal(s.goals.calories)} kcal to work with. Tell me what you've had and I'll add it.`;
-  const kcal = left >= 0 ? `${fmtKcal(left)} kcal left` : `${fmtKcal(-left)} kcal over, which is completely okay`;
+  if (!t.calories) return `Nothing logged yet — you have the full ${calText(s.goals.calories)} to work with. Tell me what you've had and I'll add it.`;
+  const kcal = left >= 0 ? `${calText(left)} left` : `${calText(-left)} over, which is completely okay`;
   const prot = pLeft > 5 ? ` and ${Math.round(pLeft)} g protein to go` : ", and you've hit your protein 💪";
-  return `You're at ${fmtKcal(t.calories)} kcal — ${kcal}${left >= 0 ? prot : ""}.`;
+  return `You're at ${calText(t.calories)} — ${kcal}${left >= 0 ? prot : ""}.`;
 }
 
 function suggest(date: string) {
@@ -41,8 +41,8 @@ function suggest(date: string) {
   const pLeft = s.goals.protein - t.protein;
   const pool = FOOD_DB.filter((f) => f.nutrients.calories <= left && f.nutrients.calories >= Math.min(150, left * 0.25) && !["sauce", "drink"].includes(f.category ?? ""));
   const scored = pool.map((f) => ({ f, s: (pLeft > 20 ? f.nutrients.protein / Math.max(50, f.nutrients.calories) * 20 : 1) + Math.random() * 0.6 })).sort((a, b) => b.s - a.s);
-  const ideas = scored.slice(0, 3).map((x) => `${x.f.name.toLowerCase()} (~${fmtKcal(x.f.nutrients.calories)} kcal${pLeft > 20 ? `, ${Math.round(x.f.nutrients.protein)} g protein` : ""})`);
-  return `With about ${fmtKcal(left)} kcal${pLeft > 20 ? ` and ${Math.round(pLeft)} g protein` : ""} to go, maybe ${ideas.slice(0, -1).join(", ")} or ${ideas[ideas.length - 1]}?`;
+  const ideas = scored.slice(0, 3).map((x) => `${x.f.name.toLowerCase()} (~${calText(x.f.nutrients.calories)}${pLeft > 20 ? `, ${Math.round(x.f.nutrients.protein)} g protein` : ""})`);
+  return `With about ${calText(left)}${pLeft > 20 ? ` and ${Math.round(pLeft)} g protein` : ""} to go, maybe ${ideas.slice(0, -1).join(", ")} or ${ideas[ideas.length - 1]}?`;
 }
 
 export function offlineAgent(date: string, text: string): { text: string; receipts: ActionReceipt[] } {
@@ -79,8 +79,8 @@ export function offlineAgent(date: string, text: string): { text: string; receip
         fx.emit("splash", { strength: 1 });
         const kcal = added.reduce((a, e) => a + entryTotal(e).calories, 0);
         return {
-          text: `Copied your ${label(m)} from ${i === 1 ? "yesterday" : `${i} days ago`} — ${fmtKcal(kcal)} kcal. Tap any item to tweak it.`,
-          receipts: [{ kind: "copied", label: `${MEALS.find((x) => x.key === m)!.label} · +${fmtKcal(kcal)} kcal`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
+          text: `Copied your ${label(m)} from ${i === 1 ? "yesterday" : `${i} days ago`} — ${calText(kcal)}. Tap any item to tweak it.`,
+          receipts: [{ kind: "copied", label: `${MEALS.find((x) => x.key === m)!.label} · +${calText(kcal)}`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
         };
       }
     }
@@ -97,8 +97,8 @@ export function offlineAgent(date: string, text: string): { text: string; receip
     const names = added.map((e) => countPhrase(e.quantity, e.name.toLowerCase()));
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
     return {
-      text: `${pick(["Got it", "Lovely", "Added", "Logged"])} — ${list} to ${label(m)}, ${fmtKcal(kcal)} kcal. ${left >= 0 ? `${fmtKcal(left)} left for the day.` : `That puts you ${fmtKcal(-left)} over — no stress.`}`,
-      receipts: [{ kind: "added", label: `${MEALS.find((x) => x.key === m)!.label} · +${fmtKcal(kcal)} kcal`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
+      text: `${pick(["Got it", "Lovely", "Added", "Logged"])} — ${list} to ${label(m)}, ${calText(kcal)}. ${left >= 0 ? `${fmtKcal(left)} left for the day.` : `That puts you ${fmtKcal(-left)} over — no stress.`}`,
+      receipts: [{ kind: "added", label: `${MEALS.find((x) => x.key === m)!.label} · +${calText(kcal)}`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date }],
     };
   }
   return {

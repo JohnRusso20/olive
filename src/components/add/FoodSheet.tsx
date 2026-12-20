@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { fx } from "@/lib/fx";
 import { haptic } from "@/lib/haptics";
-import { MACROS, fmtKcal, round, scale } from "@/lib/nutrients";
+import { MACROS, round, scale, calText } from "@/lib/nutrients";
 import { MEALS, type MealKey, type Nutrients } from "@/lib/types";
 import { usePhotoUrl } from "@/services/photos";
 import { useOlive } from "@/store/useOlive";
@@ -105,7 +105,7 @@ export function FoodSheet({ id, depth, spec }: { id: string; depth: number; spec
           </div>
           <div className="shrink-0 text-right">
             <div className="font-display text-[40px] leading-none"><AnimatedNumber value={total.calories} /></div>
-            <div className="mt-1 text-[12px] text-ink-3">kcal</div>
+            <div className="mt-1 text-[12px] text-ink-3">calories</div>
           </div>
         </div>
 
@@ -166,7 +166,7 @@ export function FoodSheet({ id, depth, spec }: { id: string; depth: number; spec
           <Pressable aria-label="Delete" onClick={remove} className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full bg-[rgb(231_118_106/0.12)] text-coral"><Trash size={20} /></Pressable>
         )}
         <Pressable ref={cta} onClick={save} feedback={null} className="btn-ink h-[54px] flex-1 rounded-full text-[15.5px] font-medium" data-testid="food-cta">
-          {entry ? "Save changes" : `Add to ${mealLabel} · ${fmtKcal(total.calories)} kcal`}
+          {entry ? "Save changes" : `Add to ${mealLabel} · ${calText(total.calories)}`}
         </Pressable>
       </div>
     </Sheet>

@@ -43,6 +43,11 @@ export function fmtKcal(n: number) {
   return Math.round(n).toLocaleString("en-US");
 }
 
+/** "1,262 calories" / "1 calorie": how calories are written everywhere in the UI. */
+export function calText(n: number) {
+  return `${fmtKcal(n)} ${Math.round(n) === 1 ? "calorie" : "calories"}`;
+}
+
 export function fmtGrams(n: number) {
   if (n < 10 && n % 1 !== 0) return `${round(n, 1)}`;
   return `${Math.round(n)}`;

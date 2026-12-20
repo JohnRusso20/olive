@@ -2,7 +2,7 @@
 /** Executes agent tool calls against the local store. Returns JSON for the model + receipts for the UI. */
 import { shiftKey } from "@/lib/dates";
 import { fx } from "@/lib/fx";
-import { entryTotal, fmtKcal, round, sumEntries } from "@/lib/nutrients";
+import { entryTotal, round, sumEntries, calText } from "@/lib/nutrients";
 import { inferCategory } from "@/lib/search";
 import type { ActionReceipt, Entry, FoodCandidate, MealKey, Nutrients } from "@/lib/types";
 import { MEALS } from "@/lib/types";
@@ -111,7 +111,7 @@ export async function executeTool(name: string, input: Input, viewDate: string):
         const kcal = logged.reduce((a, e) => a + entryTotal(e).calories, 0);
         return {
           result: { logged: logged.map((e) => ({ entry_id: e.id, name: e.name, calories: Math.round(entryTotal(e).calories) })), day: dayBrief(date) },
-          receipts: [{ kind: "added", label: `${mealLabel(meal)} · +${fmtKcal(kcal)} kcal`, detail: logged.map((e) => e.name).join(", "), entryIds: logged.map((e) => e.id), date }],
+          receipts: [{ kind: "added", label: `${mealLabel(meal)} · +${calText(kcal)}`, detail: logged.map((e) => e.name).join(", "), entryIds: logged.map((e) => e.id), date }],
         };
       }
       case "update_entry": {
@@ -143,7 +143,7 @@ export async function executeTool(name: string, input: Input, viewDate: string):
         const kcal = added.reduce((a, e) => a + entryTotal(e).calories, 0);
         return {
           result: { copied: added.map((e) => e.name), day: dayBrief(viewDate) },
-          receipts: [{ kind: "copied", label: `${mealLabel(tm)} · +${fmtKcal(kcal)} kcal`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date: viewDate }],
+          receipts: [{ kind: "copied", label: `${mealLabel(tm)} · +${calText(kcal)}`, detail: added.map((e) => e.name).join(", "), entryIds: added.map((e) => e.id), date: viewDate }],
         };
       }
       case "set_goals": {

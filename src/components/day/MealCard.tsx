@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { dayTitle, fromKey, todayKey } from "@/lib/dates";
 import { fx } from "@/lib/fx";
 import { haptic } from "@/lib/haptics";
-import { entryTotal, fmtKcal, round, sumEntries } from "@/lib/nutrients";
+import { entryTotal, fmtKcal, round, sumEntries, calText } from "@/lib/nutrients";
 import type { Entry, MealKey, Nutrients } from "@/lib/types";
 import { MEALS } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
@@ -44,7 +44,7 @@ export function MealCard({ meal, date, entries, totals, index }: { meal: MealKey
     const added = copyMeal(prev.date, meal, date, meal);
     if (chipRef.current) fx.emit("fly", { from: chipRef.current.getBoundingClientRect(), foodName: added[0]?.name ?? "", category: added[0]?.category });
     const kcal = sumEntries(added).calories;
-    toast(`${info.label} added · ${fmtKcal(kcal)} kcal`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
+    toast(`${info.label} added · ${calText(kcal)}`, { label: "Undo", run: () => added.forEach((e) => removeEntry(date, e.id)) });
   };
 
   const prevLabel = prev ? (dayTitle(prev.date) === format(fromKey(prev.date), "EEEE") ? format(fromKey(prev.date), "EEE") : dayTitle(prev.date).toLowerCase()) : "";
@@ -67,7 +67,7 @@ export function MealCard({ meal, date, entries, totals, index }: { meal: MealKey
             {entries.length ? `P ${round(totals.protein)} · C ${round(totals.carbs)} · F ${round(totals.fat)} · Fiber ${round(totals.fiber)}` : nudge ? "Haven't logged this yet" : "Nothing yet"}
           </div>
         </div>
-        {entries.length > 0 && <div className="num text-[15px] font-medium">{fmtKcal(totals.calories)}<span className="ml-0.5 text-[11px] font-normal text-ink-3">kcal</span></div>}
+        {entries.length > 0 && <div className="num text-[15px] font-medium">{fmtKcal(totals.calories)}<span className="ml-1 text-[11px] font-normal text-ink-3">calories</span></div>}
         <Pressable aria-label={`Add to ${info.label}`} onClick={() => open({ type: "add", meal })} className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(43_35_32/0.05)] text-ink-2" data-testid={`add-${meal}`}>
           <Plus size={17} />
         </Pressable>

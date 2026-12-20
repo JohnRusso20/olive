@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { dayTitle, shortDate, todayKey } from "@/lib/dates";
 import { haptic } from "@/lib/haptics";
 import { uid } from "@/lib/id";
-import { fmtKcal, sumEntries } from "@/lib/nutrients";
+import { sumEntries, calText } from "@/lib/nutrients";
 import type { ActionReceipt, ChatMessage } from "@/lib/types";
 import { runAgent } from "@/services/agent/client";
 import { undoReceipt } from "@/services/agent/executor";
@@ -150,7 +150,7 @@ export function AgentSheet({ id, depth, spec }: { id: string; depth: number; spe
             <OliveAvatar size={64} />
             <h3 className="font-display mt-5 text-[36px] leading-[1.05]">Hi{name ? ` ${name}` : ""},<br /><span className="italic text-ink-2">what did you eat?</span></h3>
             <p className="mt-3 max-w-[300px] text-[14px] leading-relaxed text-ink-2">
-              Tell me in your own words and I’ll log it. You’re {left >= 0 ? `${fmtKcal(left)} kcal from your goal` : `${fmtKcal(-left)} kcal past your goal`} {date === todayKey() ? "today" : "on this day"}.
+              Tell me in your own words and I’ll log it. You’re {left >= 0 ? `${calText(left)} from your goal` : `${calText(-left)} past your goal`} {date === todayKey() ? "today" : "on this day"}.
             </p>
             <div className="mt-6 flex flex-col items-start gap-2">
               {SUGGESTIONS.map((s, i) => (

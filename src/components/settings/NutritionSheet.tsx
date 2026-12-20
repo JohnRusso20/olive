@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "motion/react";
 import { dayTitle, shortDate } from "@/lib/dates";
-import { fmtKcal, MACROS, round } from "@/lib/nutrients";
+import { fmtKcal, MACROS, round, calText } from "@/lib/nutrients";
 import { MEALS } from "@/lib/types";
 import { useOlive } from "@/store/useOlive";
 import { useUI } from "@/store/useUI";
@@ -21,7 +21,7 @@ export function NutritionSheet({ id, depth }: { id: string; depth: number }) {
       <div className="scroll-y flex-1 px-5 pb-12">
         <div className="card px-4 py-4">
           <div className="flex items-baseline justify-between">
-            <div><span className="font-display text-[44px] leading-none">{fmtKcal(totals.calories)}</span><span className="ml-1.5 text-[13px] text-ink-3">of {fmtKcal(goals.calories)} kcal</span></div>
+            <div><span className="font-display text-[44px] leading-none">{fmtKcal(totals.calories)}</span><span className="ml-1.5 text-[13px] text-ink-3">of {calText(goals.calories)}</span></div>
             <div className="num text-[13px] text-ink-2">{Math.round((totals.calories / goals.calories) * 100)}%</div>
           </div>
           <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-[rgb(43_35_32/0.05)]">
@@ -77,7 +77,7 @@ export function NutritionSheet({ id, depth }: { id: string; depth: number }) {
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-[rgb(43_35_32/0.05)]">
                   <motion.div className="h-full rounded-full" style={{ background: "linear-gradient(90deg,#f2b89c,#e2848b)" }} initial={{ width: 0 }} animate={{ width: `${share * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
                 </div>
-                <div className="num w-[118px] shrink-0 text-right text-[12.5px] text-ink-2">{fmtKcal(t.calories)} kcal · P {round(t.protein)}</div>
+                <div className="num w-[96px] shrink-0 text-right text-[12.5px] leading-tight text-ink-2">{calText(t.calories)}<div className="text-[11px] text-ink-3">{round(t.protein)} g protein</div></div>
               </div>
             );
           })}

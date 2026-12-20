@@ -75,7 +75,7 @@ export function CalendarSheet({ id, depth }: { id: string; depth: number }) {
 
         <div className="mb-4 grid grid-cols-3 gap-2">
           {[
-            { label: "Avg / day", value: stats.avg ? fmtKcal(stats.avg) : "—", unit: stats.avg ? "kcal" : "" },
+            { label: "Avg calories", value: stats.avg ? fmtKcal(stats.avg) : "—", unit: "" },
             { label: "Days logged", value: String(stats.logged), unit: "" },
             { label: "Streak", value: String(stats.streak), unit: stats.streak === 1 ? "day" : "days" },
           ].map((s) => (
