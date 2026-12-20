@@ -1,5 +1,6 @@
 "use client";
 import { AnimatePresence } from "motion/react";
+import { useEffect } from "react";
 import { useUI } from "@/store/useUI";
 import { AddSheet } from "./add/AddSheet";
 import { FoodSheet } from "./add/FoodSheet";
@@ -13,6 +14,18 @@ import { SettingsSheet } from "./settings/SettingsSheet";
 /** Renders the sheet stack. Each sheet knows its depth so lower ones recede. */
 export function SheetHost() {
   const sheets = useUI((s) => s.sheets);
+
+  // Escape dismisses the top sheet (desktop nicety)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const { sheets: stack, close } = useUI.getState();
+      const top = stack[stack.length - 1];
+      if (top) { e.preventDefault(); close(top.id); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <AnimatePresence>
       {sheets.map((s, i) => {

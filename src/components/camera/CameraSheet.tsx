@@ -5,7 +5,7 @@ import { mealForTime } from "@/lib/dates";
 import { fx } from "@/lib/fx";
 import { haptic } from "@/lib/haptics";
 import { parseFoods } from "@/lib/nlp";
-import { fmtKcal, round } from "@/lib/nutrients";
+import { fmtKcal, servingText } from "@/lib/nutrients";
 import { MEALS, type FoodCandidate, type MealKey } from "@/lib/types";
 import { lookupBarcode, startScanner } from "@/services/barcode";
 import { useFeatures } from "@/services/features";
@@ -250,7 +250,7 @@ export function CameraSheet({ id, depth, spec }: { id: string; depth: number; sp
                       </button>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[15px] font-medium">{it.c.name}</div>
-                        <div className="num truncate text-[12.5px] text-ink-3">{round(it.qty, 2)} × {it.c.serving.label} · {fmtKcal(it.c.nutrients.calories * it.qty)} kcal</div>
+                        <div className="num truncate text-[12.5px] text-ink-3">{servingText(it.c.serving.label, it.qty)} · {fmtKcal(it.c.nutrients.calories * it.qty)} kcal</div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                         <Pressable aria-label="Less" onClick={() => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, qty: Math.max(0.5, x.qty - 0.5) } : x)))} className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(43_35_32/0.05)]"><Minus size={15} /></Pressable>
